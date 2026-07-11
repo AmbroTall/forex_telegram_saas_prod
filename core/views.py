@@ -3,13 +3,16 @@ from django.contrib.auth.models import User
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.utils.http import urlsafe_base64_decode
 from signals.models import Signal, SourceTrader
 from subscriptions.access import get_subscription, is_vip_user
 from subscriptions.models import Subscription
 from django.db.models import Sum
 from django.utils import timezone
 
+from .emails import send_welcome_email
 from .forms import ProfileForm, RegisterForm
+from .tokens import email_verification_token
 
 def _stats():
     closed = Signal.objects.filter(status='closed')
@@ -57,11 +60,34 @@ def register(request):
             user = form.save()
             Subscription.objects.update_or_create(
                 user=user, defaults={'phone_number': form.cleaned_data['phone_number']})
+            send_welcome_email(request, user)
             login(request, user)
             return redirect(next_url)
     else:
         form = RegisterForm()
     return render(request, 'registration/register.html', {'form': form, 'next': next_url})
+
+def verify_email(request, uidb64, token):
+    try:
+        uid = urlsafe_base64_decode(uidb64).decode()
+        user = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user is not None and email_verification_token.check_token(user, token):
+        sub, _ = Subscription.objects.get_or_create(user=user)
+        sub.email_verified = True
+        sub.save(update_fields=['email_verified'])
+        messages.success(request, 'Email confirmed — thanks!')
+    else:
+        messages.error(request, 'That verification link is invalid or has expired.')
+    return redirect('dashboard' if request.user.is_authenticated else 'login')
+
+@login_required
+def resend_verification(request):
+    send_welcome_email(request, request.user)
+    messages.success(request, 'Verification email sent — check your inbox.')
+    return redirect('profile')
 
 @login_required
 def profile(request):

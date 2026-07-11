@@ -1,0 +1,9 @@
+{% extends 'emails/base_email.html' %}
+{% block content %}
+<h1 style="font-size:20px;color:#E8EDF5;margin:0 0 12px;">Welcome, {{ user.username }} &#128075;</h1>
+<p style="margin:0 0 16px;">Thanks for joining FX Pulse. Confirm your email to activate your account and start receiving curated forex signals.</p>
+<p style="text-align:center;margin:28px 0;">
+  <a href="{{ verify_url }}" style="background-color:#3B82F6;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:6px;font-weight:600;display:inline-block;">Confirm Email</a>
+</p>
+<p style="margin:0;color:#8A9BB5;font-size:12px;">Or paste this link into your browser:<br>{{ verify_url }}</p>
+{% endblock %}

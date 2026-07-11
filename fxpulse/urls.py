@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.contrib.sitemaps.views import sitemap
 from django.urls import path, include
 from django.conf import settings
@@ -14,6 +15,13 @@ urlpatterns = [
     path('', include('core.urls')),
     path('signals/', include('signals.urls')),
     path('subscriptions/', include('subscriptions.urls')),
+    # Overrides the plain-text default from django.contrib.auth.urls below with a
+    # branded HTML email; must come first so it matches before the include's version.
+    path('auth/password_reset/', auth_views.PasswordResetView.as_view(
+        email_template_name='registration/password_reset_email.txt',
+        html_email_template_name='registration/password_reset_email.html',
+        subject_template_name='registration/password_reset_subject.txt',
+    ), name='password_reset'),
     path('auth/', include('django.contrib.auth.urls')),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
     path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain'), name='robots'),

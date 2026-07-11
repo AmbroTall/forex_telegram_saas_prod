@@ -27,6 +27,14 @@
             <a href="{% url 'plans' %}" class="fx-btn-gold" style="padding:8px 18px;font-size:13px">Upgrade to VIP</a>
             {% endif %}
           </div>
+          {% if subscription.email_verified %}
+          <div class="mt-3" style="font-size:12px;color:var(--accent-green)"><i class="bi bi-patch-check-fill me-1"></i>Email verified</div>
+          {% else %}
+          <div class="mt-3 d-flex align-items-center gap-2" style="font-size:12px;color:var(--text-muted)">
+            <i class="bi bi-envelope-exclamation"></i>Email not verified
+            <a href="{% url 'resend_verification' %}" class="text-blue">Resend link →</a>
+          </div>
+          {% endif %}
         </div>
 
         <div class="fx-card">

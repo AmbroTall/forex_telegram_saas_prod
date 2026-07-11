@@ -1,0 +1,6 @@
+Welcome to FX Pulse, {{ user.username }}!
+
+Confirm your email to activate your account and start receiving curated forex signals:
+{{ verify_url }}
+
+— FX Pulse
