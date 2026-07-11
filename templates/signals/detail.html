@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ signal.pair }} Signal — FX Pulse{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <a href="{% url 'dashboard' %}" class="text-muted-fx text-decoration-none" style="font-size:13px"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+        <div class="fx-card mt-3">
+          <div class="d-flex justify-content-between align-items-start mb-4">
+            <div>
+              <div class="signal-pair">{{ signal.pair }}</div>
+              <div class="text-muted-fx" style="font-size:13px">{{ signal.opened_at|date:"M d, Y H:i" }} EAT</div>
+            </div>
+            <div class="d-flex flex-column align-items-end gap-2">
+              <span class="signal-direction direction-{{ signal.direction }}">{{ signal.direction|upper }}</span>
+              {% if signal.status == 'closed' %}<span class="result-badge result-{{ signal.result }}">{{ signal.result|upper }}</span>{% else %}<span class="result-badge result-open">LIVE</span>{% endif %}
+              {% if signal.tier == 'vip' %}<span class="vip-tag">VIP</span>{% endif %}
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-4">
+              <div class="stat-mini"><div class="val mono" style="font-size:18px">{{ signal.entry_price }}</div><div class="lbl">Entry</div></div>
+            </div>
+            <div class="col-4">
+              <div class="stat-mini" style="border-color:rgba(239,68,68,0.3)"><div class="val mono text-red" style="font-size:18px">{{ signal.stop_loss }}</div><div class="lbl">Stop Loss</div></div>
+            </div>
+            <div class="col-4">
+              <div class="stat-mini" style="border-color:rgba(16,185,129,0.3)"><div class="val mono text-green" style="font-size:18px">{{ signal.take_profit_1 }}</div><div class="lbl">TP1</div></div>
+            </div>
+            {% if is_vip and signal.take_profit_2 %}
+            <div class="col-6"><div class="stat-mini"><div class="val mono text-green" style="font-size:16px">{{ signal.take_profit_2 }}</div><div class="lbl">TP2</div></div></div>
+            {% endif %}
+            {% if is_vip and signal.take_profit_3 %}
+            <div class="col-6"><div class="stat-mini"><div class="val mono text-green" style="font-size:16px">{{ signal.take_profit_3 }}</div><div class="lbl">TP3</div></div></div>
+            {% endif %}
+          </div>
+          <div class="d-flex gap-4 mt-4 pt-4" style="border-top:1px solid var(--border)">
+            <div><div class="text-muted-fx" style="font-size:11px">R:R RATIO</div><div class="mono text-blue fw-600">1:{{ signal.risk_reward }}</div></div>
+            {% if signal.pips_gained %}<div><div class="text-muted-fx" style="font-size:11px">PIPS</div><div class="pips-badge {% if signal.result == 'win' %}pips-pos{% else %}pips-neg{% endif %}">{% if signal.result == 'win' %}+{% endif %}{{ signal.pips_gained }}</div></div>{% endif %}
+            <div><div class="text-muted-fx" style="font-size:11px">SOURCE</div><div class="text-white fw-500" style="font-size:13px">{{ signal.source_trader.display_name }}</div></div>
+          </div>
+          {% if signal.analysis %}
+          <div class="mt-4 pt-4" style="border-top:1px solid var(--border)">
+            <div class="text-muted-fx" style="font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Trade Analysis</div>
+            <p class="text-secondary-fx" style="font-size:14px;line-height:1.7">{{ signal.analysis }}</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

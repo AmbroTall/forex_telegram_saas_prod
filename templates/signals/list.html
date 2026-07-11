@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Live Signals — FX Pulse{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="fx-section-label"><span class="live-dot me-2"></span>Real Time</div>
+      <h1 class="fx-section-title">Live Signals</h1>
+    </div>
+    <div class="row g-3">
+      {% for signal in signals %}
+      <div class="col-md-6 col-lg-4">
+        <div class="signal-card {{ signal.direction }}">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="signal-pair">{{ signal.pair }}</div>
+              <div class="text-muted-fx" style="font-size:12px">{{ signal.opened_at|date:"M d, H:i" }} EAT</div>
+            </div>
+            <div class="d-flex flex-column align-items-end gap-1">
+              <span class="signal-direction direction-{{ signal.direction }}">{{ signal.direction|upper }}</span>
+              {% if signal.tier == 'vip' %}<span class="vip-tag">VIP</span>{% else %}<span class="free-tag">FREE</span>{% endif %}
+            </div>
+          </div>
+          <div class="signal-price-row mt-3">
+            <div class="price-item"><label>Entry</label><div class="value">{{ signal.entry_price }}</div></div>
+            <div class="price-item"><label>SL</label><div class="value" style="color:var(--accent-red)">{{ signal.stop_loss }}</div></div>
+            <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ signal.take_profit_1 }}</div></div>
+          </div>
+          <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:1px solid var(--border)">
+            <span class="text-muted-fx" style="font-size:12px">R:R 1:{{ signal.risk_reward }}</span>
+            <a href="{% url 'signal_detail' signal.pk %}" class="text-blue" style="font-size:12px">View →</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-5 text-muted-fx">No live signals right now. Check back soon.</div>
+      {% endfor %}
+    </div>
+    {% if not is_vip %}
+    <div class="text-center mt-5">
+      <div class="fx-card d-inline-block" style="padding:32px 48px">
+        <i class="bi bi-lock-fill fs-2 text-gold d-block mb-3"></i>
+        <h5 class="text-white">Unlock VIP Signals</h5>
+        <p class="text-secondary-fx" style="font-size:14px">Get all signals including multi-TP targets and trade analysis.</p>
+        <a href="{% url 'plans' %}" class="fx-btn-gold">Upgrade — KES 1,000/mo</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

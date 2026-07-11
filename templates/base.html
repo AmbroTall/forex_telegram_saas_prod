@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FX Pulse — Curated Forex Trading Signals | Free & VIP{% endblock %}</title>
+  {% load static %}
+  <meta name="description" content="{% block meta_description %}FX Pulse aggregates curated forex trading signals from verified, top-performing traders — entry, stop-loss and take-profit levels delivered via Telegram and your dashboard. Free and VIP tiers available.{% endblock %}">
+  <meta name="robots" content="{% block robots_meta %}index, follow{% endblock %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FX Pulse">
+  <meta property="og:title" content="{% block og_title %}FX Pulse — Curated Forex Trading Signals{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Curated forex signals from verified, top-performing traders — free and VIP tiers, delivered live on Telegram.{% endblock %}">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'apple-touch-icon.png' %}">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="{% static 'css/main.css' %}" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicon-16x16.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'apple-touch-icon.png' %}">
+  <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+  {% block extra_css %}{% endblock %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark fx-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand fx-brand" href="{% url 'landing' %}">
+      <span class="brand-icon">⚡</span>
+      <span class="brand-text">FX<span class="brand-accent">PULSE</span></span>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto ms-4">
+        <li class="nav-item"><a class="nav-link" href="{% url 'signal_history' %}"><i class="bi bi-clock-history me-1"></i>History</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'leaderboard' %}"><i class="bi bi-trophy me-1"></i>Leaderboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'plans' %}"><i class="bi bi-stars me-1"></i>Pricing</a></li>
+      </ul>
+      <div class="navbar-nav ms-auto align-items-center gap-2">
+        {% if user.is_authenticated %}
+          <a class="nav-link" href="{% url 'dashboard' %}"><i class="bi bi-grid me-1"></i>Dashboard</a>
+          <a class="nav-link" href="{% url 'profile' %}"><i class="bi bi-person-circle me-1"></i>{{ user.username }}</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'logout' %}">Logout</a>
+        {% else %}
+          <a class="nav-link" href="{% url 'login' %}">Login</a>
+          <a class="btn btn-sm fx-btn-primary" href="{% url 'register' %}">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="container mt-3">
+  {% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }} alert-dismissible fade show fx-alert" role="alert">
+    {{ msg }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer class="fx-footer mt-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="fx-brand mb-3">
+          <span class="brand-icon">⚡</span>
+          <span class="brand-text">FX<span class="brand-accent">PULSE</span></span>
+        </div>
+        <p class="text-muted small">Curated signals aggregated from top-performing verified traders across global platforms. Trade smarter, not harder.</p>
+        <div class="d-flex gap-3 mt-3">
+          <a href="#" class="fx-social"><i class="bi bi-telegram"></i></a>
+          <a href="#" class="fx-social"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="fx-social"><i class="bi bi-whatsapp"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h6 class="text-white mb-3">Platform</h6>
+        <ul class="list-unstyled">
+          <li><a href="{% url 'signal_history' %}" class="footer-link">Signal History</a></li>
+          <li><a href="{% url 'leaderboard' %}" class="footer-link">Leaderboard</a></li>
+          <li><a href="{% url 'plans' %}" class="footer-link">Pricing</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h6 class="text-white mb-3">Account</h6>
+        <ul class="list-unstyled">
+          <li><a href="{% url 'login' %}" class="footer-link">Login</a></li>
+          <li><a href="{% url 'register' %}" class="footer-link">Register</a></li>
+          <li><a href="{% url 'profile' %}" class="footer-link">Profile</a></li>
+          <li><a href="{% url 'my_subscription' %}" class="footer-link">Subscription</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h6 class="text-white mb-3">Join Our Telegram</h6>
+        <div class="fx-telegram-box">
+          <i class="bi bi-telegram fs-4 text-primary"></i>
+          <div>
+            <div class="text-white fw-500">Free Channel</div>
+            <div class="text-muted small">Daily signals, no cost</div>
+          </div>
+          <a href="https://t.me/fxpulse_free" class="btn btn-sm fx-btn-outline ms-auto" target="_blank">Join</a>
+        </div>
+        <div class="fx-telegram-box mt-2">
+          <i class="bi bi-telegram fs-4 text-warning"></i>
+          <div>
+            <div class="text-white fw-500">VIP Channel</div>
+            <div class="text-muted small">Premium signals + analysis</div>
+          </div>
+          <a href="{% url 'plans' %}" class="btn btn-sm fx-btn-primary ms-auto">Upgrade</a>
+        </div>
+      </div>
+    </div>
+    <hr class="fx-divider mt-4">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <p class="text-muted small mb-0">© 2024 FX Pulse. All rights reserved.</p>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <p class="text-muted small mb-0">⚠️ Trading involves risk. Past performance does not guarantee future results.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

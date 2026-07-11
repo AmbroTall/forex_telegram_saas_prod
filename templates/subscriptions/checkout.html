@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — FX Pulse VIP{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="text-center mb-5">
+          <div class="fx-section-label">Secure Checkout</div>
+          <h1 class="fx-section-title">Activate VIP Access</h1>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="mpesa-box">
+              <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="bi bi-phone-fill text-green fs-5"></i>
+                <span class="text-white fw-600">Pay via M-Pesa</span>
+              </div>
+              <div class="mb-3">
+                <label class="d-block text-muted-fx mb-1" style="font-size:12px">PAYBILL NUMBER</label>
+                <div class="mpesa-number">{{ paybill }}</div>
+              </div>
+              <div class="mb-3">
+                <label class="d-block text-muted-fx mb-1" style="font-size:12px">ACCOUNT NUMBER</label>
+                <div style="font-family:var(--font-mono);font-size:20px;color:var(--accent-blue)">{{ account }}</div>
+              </div>
+              <div>
+                <label class="d-block text-muted-fx mb-1" style="font-size:12px">AMOUNT (KES)</label>
+                <div style="font-family:var(--font-display);font-size:32px;font-weight:700;color:var(--accent-gold)">{{ amount }}</div>
+              </div>
+              <div class="mt-3 pt-3" style="border-top:1px solid var(--border)">
+                <p style="font-size:12px;color:var(--text-muted)">Go to M-Pesa → Lipa na M-Pesa → Pay Bill → Enter details above → Send payment.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="fx-card">
+              <h6 class="text-white fw-600 mb-4">Confirm Your Payment</h6>
+              <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                  <label>M-Pesa Confirmation Code *</label>
+                  <input name="mpesa_code" class="form-control fx-form-control" placeholder="e.g. QGH7X3K2YP" required>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Found in your M-Pesa SMS</div>
+                </div>
+                <div class="mb-4">
+                  <label>Telegram Username (optional)</label>
+                  <input name="telegram_username" class="form-control fx-form-control" placeholder="@yourusername">
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:4px">For VIP channel access</div>
+                </div>
+                <div class="fx-card mb-4" style="padding:12px 16px;background:rgba(16,185,129,0.05);border-color:rgba(16,185,129,0.2)">
+                  <div class="d-flex justify-content-between">
+                    <span class="text-secondary-fx" style="font-size:13px">VIP — {{ months }} month{% if months > 1 %}s{% endif %}</span>
+                    <span class="text-white fw-600">KES {{ amount }}</span>
+                  </div>
+                </div>
+                <button type="submit" class="fx-btn-gold w-100 text-center" style="border:none;cursor:pointer;padding:14px">Submit Payment</button>
+              </form>
+              <p class="text-muted-fx text-center mt-3" style="font-size:11px">Access granted within 1 hour of verification. Questions? Telegram: @fxpulse_support</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

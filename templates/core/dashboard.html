@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Dashboard — FX Pulse{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+
+<div class="fx-dashboard-header">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <div class="fx-section-label">Welcome back</div>
+        <h2 class="fx-section-title" style="font-size:28px">{{ user.username }}</h2>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        {% if user.is_staff %}
+          <span class="vip-tag">🛡️ ADMIN ACCESS</span>
+        {% elif subscription and subscription.plan == 'vip' and not subscription.is_expired %}
+          <span class="vip-tag">⭐ VIP MEMBER</span>
+          {% if subscription.days_remaining %}
+            <span class="text-muted-fx" style="font-size:13px">{{ subscription.days_remaining }} days remaining</span>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'plans' %}" class="fx-btn-gold">Upgrade to VIP</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="row g-3 mt-3">
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val text-green">{{ stats.win_rate }}%</div><div class="lbl">Win Rate</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val text-blue">+{{ stats.total_pips }}</div><div class="lbl">Total Pips</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val">{{ stats.total_signals }}</div><div class="lbl">Signals Sent</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val text-gold">+{{ stats.monthly_pips }}</div><div class="lbl">This Month</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+
+    <!-- LIVE SIGNALS -->
+    <div class="col-lg-7">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="text-white fw-600 mb-0"><span class="live-dot me-2"></span>Live Signals</h5>
+        {% if not is_vip %}
+          <a href="{% url 'plans' %}" class="fx-btn-gold" style="padding:6px 16px;font-size:13px">Unlock All</a>
+        {% endif %}
+      </div>
+
+      {% for signal in live_signals %}
+      <div class="signal-card {{ signal.direction }} mb-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="signal-pair">{{ signal.pair }}</div>
+            <div class="text-muted-fx" style="font-size:12px">{{ signal.opened_at|date:"M d, H:i" }} EAT</div>
+          </div>
+          <div class="d-flex flex-column align-items-end gap-2">
+            <span class="signal-direction direction-{{ signal.direction }}">{{ signal.direction|upper }}</span>
+            {% if signal.tier == 'vip' %}<span class="vip-tag">VIP</span>{% else %}<span class="free-tag">FREE</span>{% endif %}
+          </div>
+        </div>
+        <div class="signal-price-row mt-3">
+          <div class="price-item"><label>Entry</label><div class="value">{{ signal.entry_price }}</div></div>
+          <div class="price-item"><label>Stop Loss</label><div class="value" style="color:var(--accent-red)">{{ signal.stop_loss }}</div></div>
+          <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ signal.take_profit_1 }}</div></div>
+        </div>
+        {% if is_vip and signal.take_profit_2 %}
+        <div class="d-flex gap-3 mt-2">
+          <span style="font-size:12px;color:var(--text-muted)">TP2: <span class="mono text-green">{{ signal.take_profit_2 }}</span></span>
+          {% if signal.take_profit_3 %}<span style="font-size:12px;color:var(--text-muted)">TP3: <span class="mono text-green">{{ signal.take_profit_3 }}</span></span>{% endif %}
+        </div>
+        {% endif %}
+        <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:1px solid var(--border)">
+          <span class="text-muted-fx" style="font-size:12px">{{ signal.source_trader.display_name }} · R:R 1:{{ signal.risk_reward }}</span>
+          <a href="{% url 'signal_detail' signal.pk %}" class="text-blue" style="font-size:12px">Details →</a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="fx-card text-center py-5">
+        <i class="bi bi-broadcast fs-2 text-muted-fx"></i>
+        <p class="text-muted-fx mt-3 mb-0">No live signals right now. Check back soon.</p>
+      </div>
+      {% endfor %}
+
+      {% if not is_vip %}
+      <div class="fx-card text-center py-4 mt-3" style="border-style:dashed">
+        <i class="bi bi-lock-fill fs-3 text-gold mb-3 d-block"></i>
+        <h6 class="text-white">VIP signals are locked</h6>
+        <p class="text-secondary-fx" style="font-size:13px">Upgrade to VIP to see all live signals including multi-TP targets and full analysis.</p>
+        <a href="{% url 'plans' %}" class="fx-btn-gold">Upgrade — KES 1,000/mo</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- RECENT RESULTS -->
+    <div class="col-lg-5">
+      <h5 class="text-white fw-600 mb-3">Recent Results</h5>
+      <div class="fx-card p-0" style="overflow:hidden">
+        <table class="fx-table">
+          <thead>
+            <tr>
+              <th>Pair</th>
+              <th>Dir</th>
+              <th>Pips</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in recent_signals %}
+            <tr>
+              <td class="pair-cell">{{ s.pair }}</td>
+              <td><span class="signal-direction direction-{{ s.direction }}" style="font-size:11px;padding:2px 8px">{{ s.direction|upper }}</span></td>
+              <td><span class="pips-badge {% if s.result == 'win' %}pips-pos{% else %}pips-neg{% endif %}">{% if s.result == 'win' %}+{% endif %}{{ s.pips_gained }}</span></td>
+              <td><span class="result-badge result-{{ s.result }}">{{ s.result|upper }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted-fx py-4">No closed signals yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="text-center mt-3">
+        <a href="{% url 'signal_history' %}" class="text-blue" style="font-size:13px">View full history →</a>
+      </div>
+
+      <!-- Telegram Box -->
+      <div class="fx-card mt-4">
+        <h6 class="text-white fw-600 mb-3"><i class="bi bi-telegram me-2 text-blue"></i>Telegram Channels</h6>
+        <div class="fx-telegram-box mb-2">
+          <div><div class="text-white fw-500" style="font-size:14px">Free Channel</div><div class="text-muted-fx" style="font-size:12px">2 signals/day</div></div>
+          <a href="https://t.me/fxpulse_free" class="btn btn-sm fx-btn-outline ms-auto" target="_blank">Join</a>
+        </div>
+        <div class="fx-telegram-box">
+          <div><div class="text-white fw-500" style="font-size:14px">VIP Channel</div><div class="text-muted-fx" style="font-size:12px">All signals + analysis</div></div>
+          {% if is_vip %}
+            <a href="https://t.me/fxpulse_vip" class="btn btn-sm fx-btn-primary ms-auto" target="_blank">Join VIP</a>
+          {% else %}
+            <a href="{% url 'plans' %}" class="btn btn-sm fx-btn-gold ms-auto">Upgrade</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

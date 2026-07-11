@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% load humanize static %}
+{% block title %}FX Pulse — Curated Forex Signals from Top Traders{% endblock %}
+{% block meta_description %}Live forex trading signals aggregated from verified, top-performing traders. Entry, stop-loss and TP1-TP3 levels, posted to Telegram in real time. Free and VIP tiers — see today's win rate and pips.{% endblock %}
+{% block og_title %}FX Pulse — Curated Forex Signals from Top Traders{% endblock %}
+{% block og_description %}Live forex trading signals aggregated from verified, top-performing traders. Free and VIP tiers, delivered on Telegram.{% endblock %}
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "FX Pulse",
+  "url": "{{ request.scheme }}://{{ request.get_host }}/",
+  "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'apple-touch-icon.png' %}",
+  "description": "FX Pulse aggregates curated forex trading signals from verified, top-performing traders, gated behind free and VIP tiers and posted to Telegram."
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "FX Pulse",
+  "url": "{{ request.scheme }}://{{ request.get_host }}/"
+}
+</script>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="fx-hero">
+  <div class="fx-hero-bg"></div>
+  <div class="fx-hero-grid"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <div class="fx-hero-eyebrow">Signal Intelligence Platform</div>
+        <h1>Trade with the <span class="highlight">top 1%</span> of verified traders</h1>
+        <p class="fx-hero-sub mt-4">We aggregate and curate signals from the world's best-performing forex traders across Myfxbook, Zulutrade, and eToro — filtered by data, delivered to your pocket.</p>
+        <div class="d-flex gap-3 mt-5 flex-wrap">
+          <a href="{% url 'plans' %}" class="fx-btn-gold">Start Free Trial</a>
+          <a href="{% url 'signal_history' %}" class="fx-btn-outline">View Track Record</a>
+        </div>
+        <div class="d-flex gap-4 mt-5">
+          <div>
+            <div class="text-white fw-600 mono">{{ stats.win_rate }}%</div>
+            <div class="text-muted-fx" style="font-size:12px">Win Rate</div>
+          </div>
+          <div style="width:1px;background:var(--border)"></div>
+          <div>
+            <div class="text-white fw-600 mono">+{{ stats.total_pips }}</div>
+            <div class="text-muted-fx" style="font-size:12px">Total Pips</div>
+          </div>
+          <div style="width:1px;background:var(--border)"></div>
+          <div>
+            <div class="text-white fw-600 mono">{{ stats.traders_tracked }}</div>
+            <div class="text-muted-fx" style="font-size:12px">Traders Tracked</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-block">
+        <div class="position-relative ms-5">
+          <!-- Live signal preview card -->
+          {% if hero_signal %}
+          <div class="fx-card fx-card-glow" style="max-width:320px;margin-left:auto">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="text-secondary-fx" style="font-size:12px">LIVE SIGNAL</span>
+              <span><span class="live-dot me-2"></span><span style="font-size:12px;color:var(--accent-green)">ACTIVE</span></span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="signal-pair">{{ hero_signal.pair }}</span>
+              <span class="signal-direction direction-{{ hero_signal.direction }}">{{ hero_signal.direction|upper }}</span>
+            </div>
+            <div class="signal-price-row mt-3">
+              <div class="price-item"><label>Entry</label><div class="value">{{ hero_signal.entry_price }}</div></div>
+              <div class="price-item"><label>SL</label><div class="value" style="color:var(--accent-red)">{{ hero_signal.stop_loss }}</div></div>
+              <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ hero_signal.take_profit_1 }}</div></div>
+            </div>
+            <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:1px solid var(--border)">
+              <span style="font-size:12px;color:var(--text-muted)">R:R Ratio</span>
+              <span class="mono" style="color:var(--accent-blue)">1:{{ hero_signal.risk_reward }}</span>
+            </div>
+          </div>
+          {% else %}
+          <div class="fx-card fx-card-glow" style="max-width:320px;margin-left:auto">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="text-secondary-fx" style="font-size:12px">LIVE SIGNAL</span>
+              <span style="font-size:12px;color:var(--text-muted)">NONE YET</span>
+            </div>
+            <p class="text-secondary-fx mb-0" style="font-size:13px">No live signal right now — check back soon, or join the Telegram channel to get notified the moment one opens.</p>
+          </div>
+          {% endif %}
+          <!-- Floating stats -->
+          <div class="fx-card" style="max-width:180px;position:absolute;top:-20px;right:-20px;padding:16px">
+            <div style="font-size:11px;color:var(--text-muted)">THIS MONTH</div>
+            <div style="font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--accent-green)">+{{ stats.monthly_pips }}</div>
+            <div style="font-size:12px;color:var(--text-secondary)">pips gained</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="fx-stat-strip">
+  <div class="container">
+    <div class="row g-0">
+      <div class="col-6 col-md-3 fx-stat">
+        <div class="fx-stat-value"><span data-target="{{ stats.total_signals }}">0</span></div>
+        <div class="fx-stat-label">Signals Delivered</div>
+      </div>
+      <div class="col-6 col-md-3 fx-stat">
+        <div class="fx-stat-value"><span data-target="{{ stats.win_rate }}" data-decimal="true">0</span><span class="unit">%</span></div>
+        <div class="fx-stat-label">Win Rate</div>
+      </div>
+      <div class="col-6 col-md-3 fx-stat">
+        <div class="fx-stat-value"><span class="unit">+</span><span data-target="{{ stats.total_pips }}">0</span></div>
+        <div class="fx-stat-label">Total Pips</div>
+      </div>
+      <div class="col-6 col-md-3 fx-stat">
+        <div class="fx-stat-value"><span data-target="{{ stats.traders_tracked }}">0</span></div>
+        <div class="fx-stat-label">Traders Tracked</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RECENT WINNING SIGNALS -->
+<section class="page-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="fx-section-label">Verified Track Record</div>
+      <h2 class="fx-section-title">Recent Winning Signals</h2>
+      <p class="text-secondary-fx mt-2">Every result verified, every pip counted. No cherry-picking.</p>
+    </div>
+    <div class="row g-3">
+      {% for signal in top_signals %}
+      <div class="col-md-6 col-lg-4">
+        <div class="signal-card {{ signal.direction }}">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="signal-pair">{{ signal.pair }}</div>
+              <div class="text-muted-fx" style="font-size:12px">{{ signal.closed_at|date:"M d, Y" }}</div>
+            </div>
+            <div class="d-flex flex-column align-items-end gap-1">
+              <span class="signal-direction direction-{{ signal.direction }}">{{ signal.direction|upper }}</span>
+              <span class="result-badge result-win">WIN</span>
+            </div>
+          </div>
+          <div class="signal-price-row">
+            <div class="price-item"><label>Entry</label><div class="value">{{ signal.entry_price }}</div></div>
+            <div class="price-item"><label>SL</label><div class="value" style="color:var(--accent-red)">{{ signal.stop_loss }}</div></div>
+            <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ signal.take_profit_1 }}</div></div>
+          </div>
+          <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:1px solid var(--border)">
+            <span class="text-muted-fx" style="font-size:12px">{{ signal.source_trader.display_name }}</span>
+            <span class="pips-badge pips-pos">+{{ signal.pips_gained }} pips</span>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center text-muted-fx py-5">Signals will appear here once added. <a href="/admin/signals/signal/add/" class="text-blue">Add via admin →</a></div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{% url 'signal_history' %}" class="fx-btn-outline">View Full History</a>
+    </div>
+  </div>
+</section>
+
+<!-- TOP TRADERS -->
+{% if top_traders %}
+<section class="page-section-sm" style="background:var(--bg-surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="container">
+    <div class="text-center mb-4">
+      <div class="fx-section-label">Source Intelligence</div>
+      <h2 class="fx-section-title">Top Performing Traders</h2>
+      <p class="text-secondary-fx mt-2">We track and score the best. You get only the top performers.</p>
+    </div>
+    <div class="row g-3">
+      {% for trader in top_traders %}
+      <div class="col-md-6 col-lg">
+        <div class="fx-card text-center">
+          <div class="trader-avatar mx-auto mb-3">{{ trader.display_name|first }}</div>
+          <div class="fw-600">{{ trader.display_name }}</div>
+          <div class="text-muted-fx" style="font-size:12px">{{ trader.platform }}</div>
+          <div class="mt-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span style="font-size:12px;color:var(--text-muted)">Win Rate</span>
+              <span class="mono text-green" style="font-size:13px">{{ trader.win_rate }}%</span>
+            </div>
+            <div class="win-rate-bar"><div class="win-rate-fill" style="width:{{ trader.win_rate }}%"></div></div>
+          </div>
+          <div class="d-flex justify-content-between mt-2">
+            <span style="font-size:12px;color:var(--text-muted)">Total Pips</span>
+            <span class="mono text-blue" style="font-size:12px">+{{ trader.total_pips }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{% url 'leaderboard' %}" class="fx-btn-outline">Full Leaderboard</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- HOW IT WORKS -->
+<section class="page-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="fx-section-label">The Process</div>
+      <h2 class="fx-section-title">How FX Pulse Works</h2>
+    </div>
+    <div class="row g-4">
+      {% for step in "123"|make_list %}
+      <div class="col-md-4">
+        <div class="fx-card h-100">
+          <div class="mono text-blue mb-3" style="font-size:32px;font-weight:700;opacity:0.3">0{{ step }}</div>
+          {% if step == "1" %}
+          <h5 class="text-white fw-600">We Track the Best</h5>
+          <p class="text-secondary-fx" style="font-size:14px">Our system monitors thousands of traders across Myfxbook, Zulutrade, and eToro — scoring each by win rate, drawdown, risk/reward, and consistency.</p>
+          {% elif step == "2" %}
+          <h5 class="text-white fw-600">Signals Are Curated</h5>
+          <p class="text-secondary-fx" style="font-size:14px">Only signals from traders scoring 70%+ win rate with controlled drawdown pass our filter. Every signal includes entry, SL, and up to 3 TP targets.</p>
+          {% else %}
+          <h5 class="text-white fw-600">You Trade with Edge</h5>
+          <p class="text-secondary-fx" style="font-size:14px">Signals hit your Telegram instantly. VIP subscribers get full analysis, chart context, and multi-TP targets. Free members get 2 daily picks.</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="page-section-sm" style="background:var(--bg-surface);border-top:1px solid var(--border)">
+  <div class="container text-center">
+    <div class="fx-section-label">Get Started Today</div>
+    {% if stats.total_users >= 20 %}
+    <h2 class="fx-section-title mt-2">Join {{ stats.total_users }}+ traders getting edge</h2>
+    {% else %}
+    <h2 class="fx-section-title mt-2">Get Your Edge</h2>
+    {% endif %}
+    <p class="text-secondary-fx mt-3 mb-5">Start free. Upgrade when you see the results.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="https://t.me/fxpulse_free" class="fx-btn-outline" target="_blank"><i class="bi bi-telegram me-2"></i>Join Free Telegram</a>
+      <a href="{% url 'plans' %}" class="fx-btn-gold">Go VIP — KES 1,000/mo</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

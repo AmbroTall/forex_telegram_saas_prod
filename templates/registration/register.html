@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Create Account — FX Pulse{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="text-center mb-4">
+          <div class="fx-section-label">Join FX Pulse</div>
+          <h1 class="fx-section-title" style="font-size:36px">Create Account</h1>
+        </div>
+        <div class="fx-card">
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label>Username</label>
+              {{ form.username }}
+              {% if form.username.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.username.errors|join:" " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label>Email</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.email.errors|join:" " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label>Phone Number</label>
+              {{ form.phone_number }}
+              <div class="text-muted-fx mt-1" style="font-size:12px">{{ form.phone_number.help_text }}</div>
+              {% if form.phone_number.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.phone_number.errors|join:" " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label>Password</label>
+              {{ form.password1 }}
+              {% if form.password1.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.password1.errors|join:" " }}</div>{% endif %}
+            </div>
+            <div class="mb-4">
+              <label>Confirm Password</label>
+              {{ form.password2 }}
+              {% if form.password2.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.password2.errors|join:" " }}</div>{% endif %}
+            </div>
+            <button type="submit" class="fx-btn-primary w-100 text-center" style="border:none;cursor:pointer;padding:12px">Create Account</button>
+          </form>
+          <div class="text-center mt-4">
+            <span class="text-muted-fx" style="font-size:13px">Already have an account? </span>
+            <a href="{% url 'login' %}{% if next %}?next={{ next }}{% endif %}" class="text-blue" style="font-size:13px">Log in →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

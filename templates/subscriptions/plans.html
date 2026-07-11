@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Pricing — FX Pulse Free & VIP Plans{% endblock %}
+{% block meta_description %}Compare FX Pulse Free and VIP forex signal plans. Free: 2 signals/day, TP1 only. VIP: all signals, full TP1-TP3 targets, trade analysis — from KES 1,000/mo.{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="fx-section-label">Simple Pricing</div>
+      <h1 class="fx-section-title">Choose Your Edge</h1>
+      <p class="text-secondary-fx mt-2">Start free. Upgrade when you see the results.</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+
+      <!-- FREE -->
+      <div class="col-md-5">
+        <div class="pricing-card h-100">
+          <div class="free-tag d-inline-block mb-3">FREE</div>
+          <h3 class="text-white fw-700 mb-1">Free Access</h3>
+          <p class="text-secondary-fx" style="font-size:14px">See what we can do before you commit</p>
+          <div class="pricing-price my-4">
+            <span class="currency">KES</span>0<span class="period">/mo</span>
+          </div>
+          <ul class="feature-list mb-4">
+            <li><i class="bi bi-check-circle-fill check"></i> 2 free signals per day</li>
+            <li><i class="bi bi-check-circle-fill check"></i> Telegram free channel</li>
+            <li><i class="bi bi-check-circle-fill check"></i> TP1 target only</li>
+            <li><i class="bi bi-check-circle-fill check"></i> Basic signal history</li>
+            <li><i class="bi bi-x-circle cross"></i> VIP signals</li>
+            <li><i class="bi bi-x-circle cross"></i> Multi-TP targets</li>
+            <li><i class="bi bi-x-circle cross"></i> Trade analysis</li>
+          </ul>
+          <a href="https://t.me/fxpulse_free" class="fx-btn-outline d-block text-center" target="_blank"><i class="bi bi-telegram me-2"></i>Join Free Channel</a>
+        </div>
+      </div>
+
+      <!-- VIP -->
+      <div class="col-md-5">
+        <div class="pricing-card featured h-100">
+          <div class="pricing-badge">⭐ MOST POPULAR</div>
+          <div class="vip-tag d-inline-block mb-3">VIP</div>
+          <h3 class="text-white fw-700 mb-1">VIP Access</h3>
+          <p class="text-secondary-fx" style="font-size:14px">Everything, unfiltered</p>
+          <div class="pricing-price my-4">
+            <span class="currency">KES</span>1,000<span class="period">/mo</span>
+          </div>
+          <div class="d-flex gap-2 mb-4 flex-wrap">
+            <a href="{% url 'checkout' 'vip' %}?months=1" class="btn btn-sm" style="background:var(--border);color:var(--text-primary);border-radius:6px;font-size:12px">1 mo — KES 1,000</a>
+            <a href="{% url 'checkout' 'vip' %}?months=3" class="btn btn-sm" style="background:var(--border);color:var(--text-primary);border-radius:6px;font-size:12px">3 mo — KES 2,700</a>
+            <a href="{% url 'checkout' 'vip' %}?months=6" class="btn btn-sm" style="background:var(--border);color:var(--text-primary);border-radius:6px;font-size:12px">6 mo — KES 5,000</a>
+          </div>
+          <ul class="feature-list mb-4">
+            <li><i class="bi bi-check-circle-fill check"></i> All signals (free + VIP)</li>
+            <li><i class="bi bi-check-circle-fill check"></i> Telegram VIP channel</li>
+            <li><i class="bi bi-check-circle-fill check"></i> TP1 + TP2 + TP3 targets</li>
+            <li><i class="bi bi-check-circle-fill check"></i> Full trade analysis</li>
+            <li><i class="bi bi-check-circle-fill check"></i> Priority signal alerts</li>
+            <li><i class="bi bi-check-circle-fill check"></i> Complete signal history</li>
+            <li><i class="bi bi-check-circle-fill check"></i> Dedicated support</li>
+          </ul>
+          <a href="{% url 'checkout' 'vip' %}" class="fx-btn-gold d-block text-center">Go VIP Now</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- RISK DISCLAIMER -->
+    <div class="text-center mt-5">
+      <p class="text-muted-fx" style="font-size:12px;max-width:500px;margin:0 auto">⚠️ Trading foreign exchange on margin carries a high level of risk. Past performance of our curated signals does not guarantee future results. Only trade with capital you can afford to lose.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

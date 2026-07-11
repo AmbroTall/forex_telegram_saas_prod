@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Login — FX Pulse{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="text-center mb-4">
+          <div class="fx-section-label">Welcome Back</div>
+          <h1 class="fx-section-title" style="font-size:36px">Login</h1>
+        </div>
+        <div class="fx-card">
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label>Username</label>
+              <input name="username" class="form-control fx-form-control" required autofocus>
+            </div>
+            <div class="mb-4">
+              <label>Password</label>
+              <input type="password" name="password" class="form-control fx-form-control" required>
+            </div>
+            {% if form.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">Invalid username or password.</div>{% endif %}
+            <button type="submit" class="fx-btn-primary w-100 text-center" style="border:none;cursor:pointer;padding:12px">Login</button>
+          </form>
+          <div class="text-center mt-4">
+            <span class="text-muted-fx" style="font-size:13px">Don't have an account? </span>
+            <a href="{% url 'register' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="text-blue" style="font-size:13px">Get started →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

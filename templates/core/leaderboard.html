@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Trader Leaderboard — FX Pulse{% endblock %}
+{% block meta_description %}See the win rate, total pips and verified track record of every trader FX Pulse aggregates signals from — ranked by performance.{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="fx-section-label">Source Intelligence</div>
+      <h1 class="fx-section-title">Trader Leaderboard</h1>
+      <p class="text-secondary-fx mt-2">We only curate signals from traders with proven track records.</p>
+    </div>
+    {% for trader in traders %}
+    <div class="trader-row">
+      <div class="trader-rank {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% elif forloop.counter == 3 %}bronze{% endif %}">
+        {% if forloop.counter <= 3 %}
+          {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% else %}🥉{% endif %}
+        {% else %}{{ forloop.counter }}{% endif %}
+      </div>
+      <div class="trader-avatar">{{ trader.display_name|first }}</div>
+      <div class="flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <span class="text-white fw-600">{{ trader.display_name }}</span>
+            {% if trader.verified %}<i class="bi bi-patch-check-fill text-blue ms-1" style="font-size:13px"></i>{% endif %}
+            <div class="text-muted-fx" style="font-size:12px">{{ trader.platform }}</div>
+          </div>
+          <div class="text-end">
+            <div class="mono text-green fw-600">{{ trader.win_rate }}%</div>
+            <div class="text-muted-fx" style="font-size:11px">win rate</div>
+          </div>
+        </div>
+        <div class="win-rate-bar mt-2"><div class="win-rate-fill" style="width:{{ trader.win_rate }}%"></div></div>
+      </div>
+      <div class="text-end d-none d-md-block" style="min-width:80px">
+        <div class="mono text-blue fw-600">+{{ trader.total_pips }}</div>
+        <div class="text-muted-fx" style="font-size:11px">total pips</div>
+      </div>
+      <div class="text-end d-none d-md-block" style="min-width:80px">
+        <div class="text-white fw-600">{{ trader.total_signals }}</div>
+        <div class="text-muted-fx" style="font-size:11px">signals</div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="fx-card text-center py-5"><p class="text-muted-fx">No traders added yet. Add via admin panel.</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

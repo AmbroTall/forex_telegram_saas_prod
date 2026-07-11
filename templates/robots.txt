@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /auth/
+Disallow: /dashboard/
+Disallow: /signals/
+Allow: /signals/history/
+Disallow: /subscriptions/checkout/
+Disallow: /subscriptions/my-subscription/
+
+Sitemap: {{ request.scheme }}://{{ request.get_host }}/sitemap.xml

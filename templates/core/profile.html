@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — FX Pulse{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="text-center mb-4">
+          <div class="fx-section-label">Account</div>
+          <h1 class="fx-section-title" style="font-size:36px">My Profile</h1>
+        </div>
+
+        <div class="fx-card mb-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              {% if request.user.is_staff %}
+                <span class="vip-tag">🛡️ ADMIN ACCESS</span>
+              {% elif is_vip %}
+                <span class="vip-tag">⭐ VIP MEMBER</span>
+              {% else %}
+                <span class="free-tag">FREE PLAN</span>
+              {% endif %}
+              <div class="text-muted-fx mt-2" style="font-size:12px">Member since {{ request.user.date_joined|date:"M Y" }}</div>
+            </div>
+            {% if not is_vip %}
+            <a href="{% url 'plans' %}" class="fx-btn-gold" style="padding:8px 18px;font-size:13px">Upgrade to VIP</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="fx-card">
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label>Username</label>
+              {{ form.username }}
+              {% if form.username.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.username.errors|join:" " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label>Email</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.email.errors|join:" " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label>Phone Number</label>
+              {{ form.phone_number }}
+              {% if form.phone_number.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.phone_number.errors|join:" " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label>Telegram Username</label>
+              {{ form.telegram_username }}
+              {% if form.telegram_username.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.telegram_username.errors|join:" " }}</div>{% endif %}
+            </div>
+            <div class="mb-4">
+              <label>M-Pesa Number</label>
+              {{ form.mpesa_number }}
+              {% if form.mpesa_number.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.mpesa_number.errors|join:" " }}</div>{% endif %}
+            </div>
+            <button type="submit" class="fx-btn-primary w-100 text-center" style="border:none;cursor:pointer;padding:12px">Save Changes</button>
+          </form>
+        </div>
+
+        <div class="text-center mt-4">
+          <a href="{% url 'password_change' %}" class="text-blue" style="font-size:13px">Change Password →</a>
+          <span class="text-muted-fx mx-2">·</span>
+          <a href="{% url 'my_subscription' %}" class="text-blue" style="font-size:13px">View Subscription →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
