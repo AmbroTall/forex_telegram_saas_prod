@@ -13,12 +13,22 @@ class ZuluTradeToken(models.Model):
 
 class SourcePlatform(models.Model):
     name = models.CharField(max_length=100)
+    # Overrides `name` wherever the platform is shown to end users (e.g. the
+    # leaderboard) without touching `name` itself, which sync code matches on
+    # via get_or_create(name=...) — renaming `name` directly would silently
+    # create a duplicate row on the next sync. Set for platforms whose real
+    # name we can't display publicly (e.g. ZuluTrade, for trademark reasons).
+    public_label = models.CharField(max_length=100, blank=True)
     url = models.URLField(blank=True)
     logo = models.ImageField(upload_to='platforms/', blank=True)
     is_active = models.BooleanField(default=True)
 
     def __str__(self):
         return self.name
+
+    @property
+    def display_name(self):
+        return self.public_label or self.name
 
 class SourceTrader(models.Model):
     platform = models.ForeignKey(SourcePlatform, on_delete=models.CASCADE)
@@ -47,10 +57,14 @@ class Signal(models.Model):
     pair = models.CharField(max_length=20)
     direction = models.CharField(max_length=4, choices=DIRECTION_CHOICES)
     entry_price = models.DecimalField(max_digits=12, decimal_places=5)
-    stop_loss = models.DecimalField(max_digits=12, decimal_places=5)
-    take_profit_1 = models.DecimalField(max_digits=12, decimal_places=5)
+    stop_loss = models.DecimalField(max_digits=12, decimal_places=5, null=True, blank=True)
+    take_profit_1 = models.DecimalField(max_digits=12, decimal_places=5, null=True, blank=True)
     take_profit_2 = models.DecimalField(max_digits=12, decimal_places=5, null=True, blank=True)
     take_profit_3 = models.DecimalField(max_digits=12, decimal_places=5, null=True, blank=True)
+    sl_tp_estimated = models.BooleanField(
+        default=False,
+        help_text='Stop-loss/take-profit were not provided by the source and were '
+                   'calculated by FX Pulse, not set by the original trader.')
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='open')
     result = models.CharField(max_length=10, choices=RESULT_CHOICES, default='pending')
     pips_gained = models.IntegerField(default=0)
@@ -60,7 +74,22 @@ class Signal(models.Model):
     opened_at = models.DateTimeField(default=timezone.now)
     closed_at = models.DateTimeField(null=True, blank=True)
     telegram_sent = models.BooleanField(default=False)
+    public_win_posted = models.BooleanField(
+        default=False,
+        help_text='Whether this win has already been amplified to the public '
+                   'Telegram channel — prevents re-posting on repeated syncs.')
+    public_teaser_posted = models.BooleanField(
+        default=False,
+        help_text='Whether a locked teaser for this signal has already been '
+                   'posted to the public Telegram channel.')
     external_id = models.CharField(max_length=100, blank=True, db_index=True)
+    # Unrealized P&L on a still-open trade, refreshed every sync cycle from
+    # ZuluTrade's floatingPips/floatingPnl fields. Only meaningful while
+    # status='open' — left stale (not cleared) once a trade closes, since
+    # pips_gained/result take over as the source of truth at that point.
+    floating_pips = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    floating_pnl = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    floating_updated_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ['-opened_at']
@@ -77,6 +106,8 @@ class Signal(models.Model):
 
     @property
     def risk_reward(self):
+        if self.stop_loss is None or self.take_profit_1 is None:
+            return None
         try:
             risk = abs(float(self.entry_price) - float(self.stop_loss))
             reward = abs(float(self.take_profit_1) - float(self.entry_price))

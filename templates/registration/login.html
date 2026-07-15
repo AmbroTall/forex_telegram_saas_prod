@@ -17,9 +17,12 @@
               <label>Username</label>
               <input name="username" class="form-control fx-form-control" required autofocus>
             </div>
-            <div class="mb-4">
+            <div class="mb-2">
               <label>Password</label>
               <input type="password" name="password" class="form-control fx-form-control" required>
+            </div>
+            <div class="text-end mb-3">
+              <a href="{% url 'password_reset' %}" class="text-muted-fx" style="font-size:12px">Forgot password?</a>
             </div>
             {% if form.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">Invalid username or password.</div>{% endif %}
             <button type="submit" class="fx-btn-primary w-100 text-center" style="border:none;cursor:pointer;padding:12px">Login</button>

@@ -1,0 +1,7 @@
+New Contact-Us submission
+
+Name: {{ name }}
+Email: {{ email }}
+
+Message:
+{{ message }}

@@ -1,0 +1,6 @@
+We got your message, {{ name }} — we'll get back to you at this address as soon as we can.
+
+What you sent:
+{{ message }}
+
+— FX Pulse

@@ -13,6 +13,9 @@
         <div class="fx-card">
           <form method="post">
             {% csrf_token %}
+            {% if ref_code %}<input type="hidden" name="ref" value="{{ ref_code }}">
+            <div class="alert alert-success fx-alert mb-3" style="font-size:13px">🎁 Referred by a friend — they'll get a reward once you go VIP.</div>
+            {% endif %}
             <div class="mb-3">
               <label>Username</label>
               {{ form.username }}

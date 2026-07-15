@@ -1,0 +1,17 @@
+{% load pagination_tags %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="d-flex justify-content-center align-items-center gap-3 mt-4" aria-label="Pagination">
+  {% querystring_without_page request as qs %}
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if qs %}&{{ qs }}{% endif %}" class="fx-btn-outline" style="padding:6px 16px;font-size:13px">&larr; Prev</a>
+  {% else %}
+    <span class="fx-btn-outline disabled" style="padding:6px 16px;font-size:13px;opacity:0.4;pointer-events:none">&larr; Prev</span>
+  {% endif %}
+  <span class="text-muted-fx" style="font-size:13px">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if qs %}&{{ qs }}{% endif %}" class="fx-btn-outline" style="padding:6px 16px;font-size:13px">Next &rarr;</a>
+  {% else %}
+    <span class="fx-btn-outline disabled" style="padding:6px 16px;font-size:13px;opacity:0.4;pointer-events:none">Next &rarr;</span>
+  {% endif %}
+</nav>
+{% endif %}

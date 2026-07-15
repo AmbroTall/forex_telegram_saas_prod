@@ -1,0 +1,7 @@
+You earned KES {{ reward_amount_kes }}!
+
+{{ referred_username }} just went VIP using your referral link. Your KES {{ reward_amount_kes }} cashback is queued for payout — we'll send it to your M-Pesa number and confirm once it's sent.
+
+Keep sharing your link from your account page to earn more.
+
+— FX Pulse

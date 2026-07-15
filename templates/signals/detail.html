@@ -24,10 +24,10 @@
               <div class="stat-mini"><div class="val mono" style="font-size:18px">{{ signal.entry_price }}</div><div class="lbl">Entry</div></div>
             </div>
             <div class="col-4">
-              <div class="stat-mini" style="border-color:rgba(239,68,68,0.3)"><div class="val mono text-red" style="font-size:18px">{{ signal.stop_loss }}</div><div class="lbl">Stop Loss</div></div>
+              <div class="stat-mini" style="border-color:rgba(239,68,68,0.3)"><div class="val mono text-red" style="font-size:18px">{{ signal.stop_loss|default:"N/A" }}</div><div class="lbl">Stop Loss</div></div>
             </div>
             <div class="col-4">
-              <div class="stat-mini" style="border-color:rgba(16,185,129,0.3)"><div class="val mono text-green" style="font-size:18px">{{ signal.take_profit_1 }}</div><div class="lbl">TP1</div></div>
+              <div class="stat-mini" style="border-color:rgba(16,185,129,0.3)"><div class="val mono text-green" style="font-size:18px">{{ signal.take_profit_1|default:"N/A" }}</div><div class="lbl">TP1</div></div>
             </div>
             {% if is_vip and signal.take_profit_2 %}
             <div class="col-6"><div class="stat-mini"><div class="val mono text-green" style="font-size:16px">{{ signal.take_profit_2 }}</div><div class="lbl">TP2</div></div></div>
@@ -36,8 +36,11 @@
             <div class="col-6"><div class="stat-mini"><div class="val mono text-green" style="font-size:16px">{{ signal.take_profit_3 }}</div><div class="lbl">TP3</div></div></div>
             {% endif %}
           </div>
+          {% if signal.sl_tp_estimated %}
+          <div class="text-muted-fx mt-2" style="font-size:12px"><i class="bi bi-info-circle me-1"></i>Stop loss/take profit estimated by FX Pulse — not set by the source trader.</div>
+          {% endif %}
           <div class="d-flex gap-4 mt-4 pt-4" style="border-top:1px solid var(--border)">
-            <div><div class="text-muted-fx" style="font-size:11px">R:R RATIO</div><div class="mono text-blue fw-600">1:{{ signal.risk_reward }}</div></div>
+            <div><div class="text-muted-fx" style="font-size:11px">R:R RATIO</div><div class="mono text-blue fw-600">1:{{ signal.risk_reward|default:"N/A" }}</div></div>
             {% if signal.pips_gained %}<div><div class="text-muted-fx" style="font-size:11px">PIPS</div><div class="pips-badge {% if signal.result == 'win' %}pips-pos{% else %}pips-neg{% endif %}">{% if signal.result == 'win' %}+{% endif %}{{ signal.pips_gained }}</div></div>{% endif %}
             <div><div class="text-muted-fx" style="font-size:11px">SOURCE</div><div class="text-white fw-500" style="font-size:13px">{{ signal.source_trader.display_name }}</div></div>
           </div>

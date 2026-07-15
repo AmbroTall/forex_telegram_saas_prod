@@ -41,9 +41,15 @@
           <tr>
             <td class="pair-cell"><a href="{% url 'signal_detail' s.pk %}" class="text-white text-decoration-none">{{ s.pair }}</a></td>
             <td><span class="signal-direction direction-{{ s.direction }}" style="font-size:11px;padding:2px 8px">{{ s.direction|upper }}</span></td>
+            {% if s.tier == 'vip' and not is_vip %}
+            <td class="mono text-muted-fx" title="VIP only">🔒</td>
+            <td class="mono text-muted-fx" title="VIP only">🔒</td>
+            <td class="mono text-muted-fx" title="VIP only">🔒</td>
+            {% else %}
             <td class="mono">{{ s.entry_price }}</td>
-            <td class="mono" style="color:var(--accent-red)">{{ s.stop_loss }}</td>
-            <td class="mono" style="color:var(--accent-green)">{{ s.take_profit_1 }}</td>
+            <td class="mono" style="color:var(--accent-red)">{{ s.stop_loss|default:"N/A" }}</td>
+            <td class="mono" style="color:var(--accent-green)">{{ s.take_profit_1|default:"N/A" }}</td>
+            {% endif %}
             <td><span class="pips-badge {% if s.result == 'win' %}pips-pos{% else %}pips-neg{% endif %}">{% if s.result == 'win' %}+{% endif %}{{ s.pips_gained }}</span></td>
             <td><span class="result-badge result-{{ s.result }}">{{ s.result|upper }}</span></td>
             <td class="text-muted-fx" style="font-size:12px">{{ s.closed_at|date:"M d, Y" }}</td>
@@ -55,6 +61,12 @@
         </tbody>
       </table>
     </div>
+    {% if not is_vip %}
+    <div class="text-center mt-4">
+      <p class="text-muted-fx" style="font-size:13px">🔒 Entry/SL/TP levels are VIP-only. <a href="{% url 'plans' %}" class="text-blue">Upgrade to see them →</a></p>
+    </div>
+    {% endif %}
+    {% include 'partials/pagination.html' %}
   </div>
 </section>
 {% endblock %}

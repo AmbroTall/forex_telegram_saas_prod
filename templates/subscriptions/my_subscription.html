@@ -13,10 +13,10 @@
             <div>
               <div class="text-muted-fx" style="font-size:12px">CURRENT PLAN</div>
               <div style="font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--text-primary)">
-                {% if subscription %}{{ subscription.plan|upper }}{% else %}FREE{% endif %}
+                {% if user.is_staff %}ADMIN{% elif is_vip %}VIP{% else %}FREE{% endif %}
               </div>
             </div>
-            {% if subscription and subscription.plan == 'vip' %}
+            {% if is_vip %}
               <span class="vip-tag">⭐ ACTIVE</span>
             {% else %}
               <a href="{% url 'plans' %}" class="fx-btn-gold">Upgrade to VIP</a>
@@ -32,14 +32,14 @@
         <h5 class="text-white fw-600 mb-3">Payment History</h5>
         <div class="fx-card p-0" style="overflow:hidden">
           <table class="fx-table">
-            <thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Code</th><th>Status</th></tr></thead>
+            <thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Reference</th><th>Status</th></tr></thead>
             <tbody>
               {% for p in payments %}
               <tr>
                 <td class="text-muted-fx" style="font-size:12px">{{ p.created_at|date:"M d, Y" }}</td>
                 <td>{{ p.plan|upper }} ({{ p.months }}mo)</td>
-                <td class="mono">KES {{ p.amount }}</td>
-                <td class="mono" style="font-size:12px;color:var(--accent-blue)">{{ p.mpesa_code }}</td>
+                <td class="mono">${{ p.amount }}</td>
+                <td class="mono" style="font-size:12px;color:var(--accent-blue)">{{ p.reference|default:p.mpesa_code }}</td>
                 <td><span class="result-badge result-{% if p.status == 'confirmed' %}win{% elif p.status == 'failed' %}loss{% else %}pending{% endif %}">{{ p.status|upper }}</span></td>
               </tr>
               {% empty %}
@@ -48,6 +48,34 @@
             </tbody>
           </table>
         </div>
+        {% include 'partials/pagination.html' %}
+
+        <h5 class="text-white fw-600 mb-3 mt-5">🎁 Refer & Earn</h5>
+        <div class="fx-card mb-4">
+          <p class="text-secondary-fx mb-3" style="font-size:14px">Share your link — get KES 100 cashback for every friend who goes VIP.</p>
+          <div class="d-flex gap-2 flex-wrap align-items-center">
+            <input readonly value="{{ referral_link }}" class="form-control fx-form-control" style="flex:1;min-width:220px;font-size:13px" onclick="this.select()">
+            <button type="button" class="fx-btn-outline" style="padding:8px 16px;font-size:13px" onclick="navigator.clipboard.writeText('{{ referral_link }}');this.textContent='Copied!'">Copy</button>
+          </div>
+        </div>
+
+        {% if referrals %}
+        <div class="fx-card p-0" style="overflow:hidden">
+          <table class="fx-table">
+            <thead><tr><th>Friend</th><th>Status</th><th>Reward</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for r in referrals %}
+              <tr>
+                <td>{{ r.referred_user.username }}</td>
+                <td><span class="result-badge result-{% if r.status == 'paid' %}win{% elif r.status == 'eligible' %}pending{% else %}loss{% endif %}">{{ r.get_status_display|upper }}</span></td>
+                <td class="mono">KES {{ r.reward_amount_kes }}</td>
+                <td class="text-muted-fx" style="font-size:12px">{{ r.created_at|date:"M d, Y" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
       </div>
     </div>
   </div>

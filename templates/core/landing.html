@@ -73,12 +73,12 @@
             </div>
             <div class="signal-price-row mt-3">
               <div class="price-item"><label>Entry</label><div class="value">{{ hero_signal.entry_price }}</div></div>
-              <div class="price-item"><label>SL</label><div class="value" style="color:var(--accent-red)">{{ hero_signal.stop_loss }}</div></div>
-              <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ hero_signal.take_profit_1 }}</div></div>
+              <div class="price-item"><label>SL</label><div class="value" style="color:var(--accent-red)">{{ hero_signal.stop_loss|default:"N/A" }}</div></div>
+              <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ hero_signal.take_profit_1|default:"N/A" }}</div></div>
             </div>
             <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:1px solid var(--border)">
               <span style="font-size:12px;color:var(--text-muted)">R:R Ratio</span>
-              <span class="mono" style="color:var(--accent-blue)">1:{{ hero_signal.risk_reward }}</span>
+              <span class="mono" style="color:var(--accent-blue)">1:{{ hero_signal.risk_reward|default:"N/A" }}</span>
             </div>
           </div>
           {% else %}
@@ -126,6 +126,27 @@
   </div>
 </div>
 
+{% if live_pnl.count %}
+<!-- LIVE PNL TICKER -->
+<div class="page-section-sm" style="padding-top:28px;padding-bottom:28px">
+  <div class="container">
+    <div class="fx-card d-flex align-items-center justify-content-center gap-3 flex-wrap text-center mx-auto" style="max-width:560px;padding:18px 28px">
+      <span class="live-dot"></span>
+      <div>
+        <div class="text-muted-fx" style="font-size:11px;letter-spacing:1px">LIVE PNL</div>
+        <div class="mono fw-700" style="font-size:24px;color:{% if live_pnl.pnl >= 0 %}var(--accent-green){% else %}var(--accent-red){% endif %}">
+          {% if live_pnl.pnl >= 0 %}+{% endif %}${{ live_pnl.pnl }}
+          <span style="font-size:14px;font-weight:500">({% if live_pnl.pips >= 0 %}+{% endif %}{{ live_pnl.pips }} pips)</span>
+        </div>
+      </div>
+      <span class="text-muted-fx" style="font-size:11px" title="Tracked via our signal verification account, updated every sync">
+        across {{ live_pnl.count }} active signal{{ live_pnl.count|pluralize }} · tracked live <i class="bi bi-info-circle"></i>
+      </span>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 <!-- RECENT WINNING SIGNALS -->
 <section class="page-section">
   <div class="container">
@@ -148,11 +169,19 @@
               <span class="result-badge result-win">WIN</span>
             </div>
           </div>
+          {% if signal.tier == 'vip' and not is_vip %}
+          <div class="signal-price-row">
+            <div class="price-item"><label>Entry</label><div class="value">🔒</div></div>
+            <div class="price-item"><label>SL</label><div class="value">🔒</div></div>
+            <div class="price-item"><label>TP1</label><div class="value">🔒</div></div>
+          </div>
+          {% else %}
           <div class="signal-price-row">
             <div class="price-item"><label>Entry</label><div class="value">{{ signal.entry_price }}</div></div>
-            <div class="price-item"><label>SL</label><div class="value" style="color:var(--accent-red)">{{ signal.stop_loss }}</div></div>
-            <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ signal.take_profit_1 }}</div></div>
+            <div class="price-item"><label>SL</label><div class="value" style="color:var(--accent-red)">{{ signal.stop_loss|default:"N/A" }}</div></div>
+            <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ signal.take_profit_1|default:"N/A" }}</div></div>
           </div>
+          {% endif %}
           <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:1px solid var(--border)">
             <span class="text-muted-fx" style="font-size:12px">{{ signal.source_trader.display_name }}</span>
             <span class="pips-badge pips-pos">+{{ signal.pips_gained }} pips</span>
@@ -184,17 +213,17 @@
         <div class="fx-card text-center">
           <div class="trader-avatar mx-auto mb-3">{{ trader.display_name|first }}</div>
           <div class="fw-600">{{ trader.display_name }}</div>
-          <div class="text-muted-fx" style="font-size:12px">{{ trader.platform }}</div>
+          <div class="text-muted-fx" style="font-size:12px">{{ trader.platform.display_name }}</div>
           <div class="mt-3">
             <div class="d-flex justify-content-between mb-1">
               <span style="font-size:12px;color:var(--text-muted)">Win Rate</span>
-              <span class="mono text-green" style="font-size:13px">{{ trader.win_rate }}%</span>
+              <span class="mono text-green" style="font-size:13px">{{ trader.computed_win_rate }}%</span>
             </div>
-            <div class="win-rate-bar"><div class="win-rate-fill" style="width:{{ trader.win_rate }}%"></div></div>
+            <div class="win-rate-bar"><div class="win-rate-fill" style="width:{{ trader.computed_win_rate }}%"></div></div>
           </div>
           <div class="d-flex justify-content-between mt-2">
             <span style="font-size:12px;color:var(--text-muted)">Total Pips</span>
-            <span class="mono text-blue" style="font-size:12px">+{{ trader.total_pips }}</span>
+            <span class="mono text-blue" style="font-size:12px">+{{ trader.computed_total_pips }}</span>
           </div>
         </div>
       </div>
@@ -247,8 +276,8 @@
     {% endif %}
     <p class="text-secondary-fx mt-3 mb-5">Start free. Upgrade when you see the results.</p>
     <div class="d-flex gap-3 justify-content-center flex-wrap">
-      <a href="https://t.me/fxpulse_free" class="fx-btn-outline" target="_blank"><i class="bi bi-telegram me-2"></i>Join Free Telegram</a>
-      <a href="{% url 'plans' %}" class="fx-btn-gold">Go VIP — KES 1,000/mo</a>
+      <a href="https://t.me/fxpulselive" class="fx-btn-outline" target="_blank"><i class="bi bi-telegram me-2"></i>Join Free Telegram</a>
+      <a href="{% url 'plans' %}" class="fx-btn-gold">Go VIP — $10/mo</a>
     </div>
   </div>
 </section>

@@ -14,6 +14,9 @@
       <div class="d-flex align-items-center gap-3">
         {% if user.is_staff %}
           <span class="vip-tag">🛡️ ADMIN ACCESS</span>
+          {% if user.is_superuser %}
+          <a href="{% url 'admin_overview' %}" class="fx-btn-outline" style="padding:6px 14px;font-size:13px"><i class="bi bi-speedometer2 me-1"></i>Admin Dashboard</a>
+          {% endif %}
         {% elif subscription and subscription.plan == 'vip' and not subscription.is_expired %}
           <span class="vip-tag">⭐ VIP MEMBER</span>
           {% if subscription.days_remaining %}
@@ -30,6 +33,16 @@
       <div class="col-6 col-md-3"><div class="stat-mini"><div class="val">{{ stats.total_signals }}</div><div class="lbl">Signals Sent</div></div></div>
       <div class="col-6 col-md-3"><div class="stat-mini"><div class="val text-gold">+{{ stats.monthly_pips }}</div><div class="lbl">This Month</div></div></div>
     </div>
+    {% if live_pnl.count %}
+    <div class="d-flex align-items-center gap-2 mt-3" style="font-size:13px" title="Tracked via our signal verification account, updated every sync">
+      <span class="live-dot"></span>
+      <span class="text-muted-fx">Live PNL</span>
+      <span class="mono fw-600" style="color:{% if live_pnl.pnl >= 0 %}var(--accent-green){% else %}var(--accent-red){% endif %}">
+        {% if live_pnl.pnl >= 0 %}+{% endif %}${{ live_pnl.pnl }} ({% if live_pnl.pips >= 0 %}+{% endif %}{{ live_pnl.pips }} pips)
+      </span>
+      <span class="text-muted-fx" style="font-size:11px">· {{ live_pnl.count }} active <i class="bi bi-info-circle"></i></span>
+    </div>
+    {% endif %}
   </div>
 </div>
 
@@ -59,8 +72,8 @@
         </div>
         <div class="signal-price-row mt-3">
           <div class="price-item"><label>Entry</label><div class="value">{{ signal.entry_price }}</div></div>
-          <div class="price-item"><label>Stop Loss</label><div class="value" style="color:var(--accent-red)">{{ signal.stop_loss }}</div></div>
-          <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ signal.take_profit_1 }}</div></div>
+          <div class="price-item"><label>Stop Loss</label><div class="value" style="color:var(--accent-red)">{{ signal.stop_loss|default:"N/A" }}</div></div>
+          <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ signal.take_profit_1|default:"N/A" }}</div></div>
         </div>
         {% if is_vip and signal.take_profit_2 %}
         <div class="d-flex gap-3 mt-2">
@@ -69,7 +82,7 @@
         </div>
         {% endif %}
         <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:1px solid var(--border)">
-          <span class="text-muted-fx" style="font-size:12px">{{ signal.source_trader.display_name }} · R:R 1:{{ signal.risk_reward }}</span>
+          <span class="text-muted-fx" style="font-size:12px">{{ signal.source_trader.display_name }} · R:R 1:{{ signal.risk_reward|default:"N/A" }}</span>
           <a href="{% url 'signal_detail' signal.pk %}" class="text-blue" style="font-size:12px">Details →</a>
         </div>
       </div>
@@ -85,7 +98,7 @@
         <i class="bi bi-lock-fill fs-3 text-gold mb-3 d-block"></i>
         <h6 class="text-white">VIP signals are locked</h6>
         <p class="text-secondary-fx" style="font-size:13px">Upgrade to VIP to see all live signals including multi-TP targets and full analysis.</p>
-        <a href="{% url 'plans' %}" class="fx-btn-gold">Upgrade — KES 1,000/mo</a>
+        <a href="{% url 'plans' %}" class="fx-btn-gold">Upgrade — $10/mo</a>
       </div>
       {% endif %}
     </div>
@@ -125,16 +138,26 @@
       <div class="fx-card mt-4">
         <h6 class="text-white fw-600 mb-3"><i class="bi bi-telegram me-2 text-blue"></i>Telegram Channels</h6>
         <div class="fx-telegram-box mb-2">
-          <div><div class="text-white fw-500" style="font-size:14px">Free Channel</div><div class="text-muted-fx" style="font-size:12px">2 signals/day</div></div>
-          <a href="https://t.me/fxpulse_free" class="btn btn-sm fx-btn-outline ms-auto" target="_blank">Join</a>
+          <div><div class="text-white fw-500" style="font-size:14px">Free Channel</div><div class="text-muted-fx" style="font-size:12px">Locked alerts</div></div>
+          <a href="https://t.me/fxpulselive" class="btn btn-sm fx-btn-outline ms-auto" target="_blank">Join</a>
         </div>
         <div class="fx-telegram-box">
           <div><div class="text-white fw-500" style="font-size:14px">VIP Channel</div><div class="text-muted-fx" style="font-size:12px">All signals + analysis</div></div>
           {% if is_vip %}
-            <a href="https://t.me/fxpulse_vip" class="btn btn-sm fx-btn-primary ms-auto" target="_blank">Join VIP</a>
+            <a href="{% url 'vip_invite' %}" class="btn btn-sm fx-btn-primary ms-auto">Join VIP</a>
           {% else %}
             <a href="{% url 'plans' %}" class="btn btn-sm fx-btn-gold ms-auto">Upgrade</a>
           {% endif %}
+        </div>
+      </div>
+
+      <!-- Refer & Earn -->
+      <div class="fx-card mt-4">
+        <h6 class="text-white fw-600 mb-2">🎁 Refer & Earn</h6>
+        <p class="text-secondary-fx mb-3" style="font-size:13px">Get KES 100 cashback for every friend who goes VIP.</p>
+        <div class="d-flex gap-2 flex-wrap align-items-center">
+          <input readonly value="{{ referral_link }}" class="form-control fx-form-control" style="flex:1;min-width:180px;font-size:12px" onclick="this.select()">
+          <button type="button" class="fx-btn-outline" style="padding:8px 14px;font-size:12px" onclick="navigator.clipboard.writeText('{{ referral_link }}');this.textContent='Copied!'">Copy</button>
         </div>
       </div>
     </div>

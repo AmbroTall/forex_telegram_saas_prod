@@ -10,11 +10,12 @@
       <p class="text-secondary-fx mt-2">We only curate signals from traders with proven track records.</p>
     </div>
     {% for trader in traders %}
+    {% with rank=forloop.counter0|add:page_obj.start_index %}
     <div class="trader-row">
-      <div class="trader-rank {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% elif forloop.counter == 3 %}bronze{% endif %}">
-        {% if forloop.counter <= 3 %}
-          {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% else %}🥉{% endif %}
-        {% else %}{{ forloop.counter }}{% endif %}
+      <div class="trader-rank {% if rank == 1 %}gold{% elif rank == 2 %}silver{% elif rank == 3 %}bronze{% endif %}">
+        {% if rank <= 3 %}
+          {% if rank == 1 %}🥇{% elif rank == 2 %}🥈{% else %}🥉{% endif %}
+        {% else %}{{ rank }}{% endif %}
       </div>
       <div class="trader-avatar">{{ trader.display_name|first }}</div>
       <div class="flex-grow-1">
@@ -22,27 +23,29 @@
           <div>
             <span class="text-white fw-600">{{ trader.display_name }}</span>
             {% if trader.verified %}<i class="bi bi-patch-check-fill text-blue ms-1" style="font-size:13px"></i>{% endif %}
-            <div class="text-muted-fx" style="font-size:12px">{{ trader.platform }}</div>
+            <div class="text-muted-fx" style="font-size:12px">{{ trader.platform.display_name }}</div>
           </div>
           <div class="text-end">
-            <div class="mono text-green fw-600">{{ trader.win_rate }}%</div>
+            <div class="mono text-green fw-600">{{ trader.computed_win_rate }}%</div>
             <div class="text-muted-fx" style="font-size:11px">win rate</div>
           </div>
         </div>
-        <div class="win-rate-bar mt-2"><div class="win-rate-fill" style="width:{{ trader.win_rate }}%"></div></div>
+        <div class="win-rate-bar mt-2"><div class="win-rate-fill" style="width:{{ trader.computed_win_rate }}%"></div></div>
       </div>
       <div class="text-end d-none d-md-block" style="min-width:80px">
-        <div class="mono text-blue fw-600">+{{ trader.total_pips }}</div>
+        <div class="mono text-blue fw-600">+{{ trader.computed_total_pips }}</div>
         <div class="text-muted-fx" style="font-size:11px">total pips</div>
       </div>
       <div class="text-end d-none d-md-block" style="min-width:80px">
-        <div class="text-white fw-600">{{ trader.total_signals }}</div>
+        <div class="text-white fw-600">{{ trader.computed_total_signals }}</div>
         <div class="text-muted-fx" style="font-size:11px">signals</div>
       </div>
     </div>
+    {% endwith %}
     {% empty %}
     <div class="fx-card text-center py-5"><p class="text-muted-fx">No traders added yet. Add via admin panel.</p></div>
     {% endfor %}
+    {% include 'partials/pagination.html' %}
   </div>
 </section>
 {% endblock %}

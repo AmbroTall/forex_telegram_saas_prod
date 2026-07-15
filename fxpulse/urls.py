@@ -6,11 +6,16 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import TemplateView
 
+from core.admin_dashboard import admin_overview
 from core.sitemaps import StaticViewSitemap
 
 sitemaps = {'static': StaticViewSitemap}
 
 urlpatterns = [
+    # Must precede admin.site.urls below — Django matches in order, and
+    # admin.site.urls would otherwise swallow this path as an unrecognized
+    # admin sub-URL (404) before it ever reaches this view.
+    path('admin/overview/', admin_overview, name='admin_overview'),
     path('admin/', admin.site.urls),
     path('', include('core.urls')),
     path('signals/', include('signals.urls')),

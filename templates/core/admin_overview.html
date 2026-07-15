@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Admin Overview — FX Pulse{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+      <h1 class="fx-section-title" style="font-size:28px">Admin Overview</h1>
+      <a href="/admin/" class="fx-btn-outline" style="padding:8px 16px;font-size:13px">Django Admin →</a>
+    </div>
+
+    <!-- KEY STATS -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val">{{ total_users }}</div><div class="lbl">Total Users</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val text-gold">{{ vip_count }}</div><div class="lbl">VIP Subscribers</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val">{{ free_count }}</div><div class="lbl">Free Users</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val text-blue">{{ signals_today }}</div><div class="lbl">Signals Today</div></div></div>
+    </div>
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val" style="color:{% if live_pnl.pnl >= 0 %}var(--accent-green){% else %}var(--accent-red){% endif %}">{% if live_pnl.pnl >= 0 %}+{% endif %}${{ live_pnl.pnl }}</div><div class="lbl">Live PNL ({{ live_pnl.count }} open)</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val text-green">{{ stats.win_rate }}%</div><div class="lbl">Win Rate</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val {% if unread_count %}text-red{% endif %}">{{ unread_count }}</div><div class="lbl">Unread Messages</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-mini"><div class="val text-gold">KES {{ pending_referral_total }}</div><div class="lbl">Pending Referral Payouts</div></div></div>
+    </div>
+
+    <div class="row g-4">
+      <!-- BOT / TELEGRAM STATUS -->
+      <div class="col-lg-6">
+        <h5 class="text-white fw-600 mb-3">🤖 Bot & Telegram Status</h5>
+        <div class="fx-card mb-4">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted-fx" style="font-size:13px">Free Channel Members</span>
+            <span class="mono fw-600">{% if free_channel_status.ok %}{{ free_channel_status.members }}{% else %}<span class="text-red">unreachable</span>{% endif %}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted-fx" style="font-size:13px">VIP Channel Members</span>
+            <span class="mono fw-600">{% if vip_channel_status.ok %}{{ vip_channel_status.members }}{% else %}<span class="text-red">unreachable</span>{% endif %}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted-fx" style="font-size:13px">Recent send success rate</span>
+            <span class="mono fw-600">{% if recent_log_success_rate is not None %}{{ recent_log_success_rate }}%{% else %}N/A{% endif %}</span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-muted-fx" style="font-size:13px">Last inbound message processed</span>
+            <span class="mono fw-600" style="font-size:12px">{% if telegram_offset %}{{ telegram_offset.updated_at|date:"M d, H:i" }}{% else %}never{% endif %}</span>
+          </div>
+        </div>
+
+        <h5 class="text-white fw-600 mb-3">💬 Recent Client Messages</h5>
+        <div class="fx-card mb-4 p-0" style="overflow:hidden">
+          {% for m in recent_messages %}
+          <div class="p-3" style="{% if not forloop.last %}border-bottom:1px solid var(--border);{% endif %}">
+            <div class="d-flex justify-content-between">
+              <span class="text-white fw-600" style="font-size:13px">{{ m.name }} {% if not m.is_read %}<span class="pips-badge pips-neg" style="font-size:10px">NEW</span>{% endif %}</span>
+              <span class="text-muted-fx" style="font-size:11px">{{ m.created_at|date:"M d, H:i" }}</span>
+            </div>
+            <div class="text-muted-fx" style="font-size:12px">{{ m.email }}</div>
+            <div class="text-secondary-fx mt-1" style="font-size:13px">{{ m.message|truncatechars:100 }}</div>
+          </div>
+          {% empty %}
+          <div class="p-4 text-center text-muted-fx" style="font-size:13px">No messages yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- REFERRALS + ACTIVITY -->
+      <div class="col-lg-6">
+        <h5 class="text-white fw-600 mb-3">🎁 Referrals Awaiting Payout</h5>
+        <div class="fx-card mb-4 p-0" style="overflow:hidden">
+          <table class="fx-table">
+            <thead><tr><th>Referrer</th><th>Referred</th><th>Amount</th><th>Since</th></tr></thead>
+            <tbody>
+              {% for r in pending_referrals %}
+              <tr>
+                <td>{{ r.referrer.username }}</td>
+                <td>{{ r.referred_user.username }}</td>
+                <td class="mono">KES {{ r.reward_amount_kes }}</td>
+                <td class="text-muted-fx" style="font-size:12px">{{ r.eligible_at|date:"M d" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-center text-muted-fx py-3">Nothing pending.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <h5 class="text-white fw-600 mb-3">📈 Recent Signups</h5>
+        <div class="fx-card mb-4 p-0" style="overflow:hidden">
+          <table class="fx-table">
+            <tbody>
+              {% for u in recent_signups %}
+              <tr><td>{{ u.username }}</td><td class="text-muted-fx" style="font-size:12px">{{ u.date_joined|date:"M d, H:i" }}</td></tr>
+              {% empty %}
+              <tr><td class="text-center text-muted-fx py-3">No signups yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <h5 class="text-white fw-600 mb-3">💳 Recent Payments</h5>
+        <div class="fx-card p-0" style="overflow:hidden">
+          <table class="fx-table">
+            <tbody>
+              {% for p in recent_payments %}
+              <tr>
+                <td>{{ p.user.username }}</td>
+                <td class="mono">{{ p.currency }} {{ p.amount }}</td>
+                <td class="text-muted-fx" style="font-size:12px">{{ p.confirmed_at|date:"M d, H:i" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td class="text-center text-muted-fx py-3">No confirmed payments yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGNALS PER DAY -->
+    <h5 class="text-white fw-600 mb-3 mt-4">📊 Signals Per Day (last 7 days)</h5>
+    <div class="fx-card">
+      <div class="d-flex justify-content-between flex-wrap gap-3">
+        {% for row in signals_last_7d %}
+        <div class="text-center">
+          <div class="mono fw-700" style="font-size:20px">{{ row.count }}</div>
+          <div class="text-muted-fx" style="font-size:11px">{{ row.day|date:"M d" }}</div>
+        </div>
+        {% empty %}
+        <div class="text-muted-fx" style="font-size:13px">No signals in the last 7 days.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -7,6 +7,7 @@ logger = logging.getLogger(__name__)
 
 TOKEN_URL = "https://www.zulutrade.com/zulutrade-gateway/auth-server/oauth/token"
 OPEN_TRADES_URL = "https://www.zulutrade.com/zulutrade-gateway/trading/api/user/trades/open"
+CLOSED_TRADES_URL = "https://www.zulutrade.com/zulutrade-gateway/trading/api/user/trades/history"
 
 
 class ZuluTradeError(Exception):
@@ -107,6 +108,39 @@ class ZuluTradeClient:
         return requests.get(
             OPEN_TRADES_URL,
             params={'calculateProfit': 'true'},
+            headers={'Authorization': f'Bearer {self.access_token}', 'Accept': 'application/json'},
+            timeout=15,
+        )
+
+    def get_closed_trades(self, max_pages=10):
+        """Fetch closed/history trades, paginated. Unlike get_open_trades(),
+        this is the only reliable source for trades that opened and closed
+        between poll intervals — the open-trades endpoint will never show
+        them since they were never open at poll time."""
+        if not self.access_token:
+            raise ZuluTradeError('Not authenticated — call login() first')
+
+        results = []
+        page = 0
+        while page < max_pages:
+            resp = self._get_closed_trades_once(page)
+            if resp.status_code == 401:
+                logger.info('ZuluTrade access token rejected mid-run, re-authenticating and retrying once')
+                self.login()
+                resp = self._get_closed_trades_once(page)
+            resp.raise_for_status()
+            payload = resp.json()
+            content = payload.get('content') or []
+            results.extend(content)
+            if payload.get('last', True) or not content:
+                break
+            page += 1
+        return results
+
+    def _get_closed_trades_once(self, page=0):
+        return requests.get(
+            CLOSED_TRADES_URL,
+            params={'calculateProfit': 'true', 'page': page},
             headers={'Authorization': f'Bearer {self.access_token}', 'Accept': 'application/json'},
             timeout=15,
         )

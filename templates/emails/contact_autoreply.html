@@ -1,0 +1,7 @@
+{% extends 'emails/base_email.html' %}
+{% block content %}
+<h1 style="font-size:20px;color:#E8EDF5;margin:0 0 12px;">We got your message 👋</h1>
+<p style="margin:0 0 16px;">Thanks for reaching out, {{ name }} — we'll get back to you at this address as soon as we can.</p>
+<p style="margin:0 0 8px;color:#8A9BB5;font-size:12px;text-transform:uppercase;letter-spacing:1px;">What you sent</p>
+<p style="margin:0;white-space:pre-wrap;color:#B8C4D9;font-size:13px;">{{ message }}</p>
+{% endblock %}

@@ -26,6 +26,17 @@ class RegisterForm(UserCreationForm):
         return user
 
 
+class ContactForm(forms.Form):
+    name = forms.CharField(max_length=100)
+    email = forms.EmailField()
+    message = forms.CharField(widget=forms.Textarea(attrs={'rows': 5}), max_length=4000)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.update({'class': 'form-control fx-form-control'})
+
+
 class ProfileForm(forms.ModelForm):
     phone_number = forms.CharField(required=True, max_length=20, label='Phone Number')
     telegram_username = forms.CharField(required=False, max_length=100, label='Telegram Username')

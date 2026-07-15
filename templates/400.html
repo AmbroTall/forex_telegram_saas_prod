@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Bad Request — FX Pulse{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 text-center">
+        <div class="fx-section-label">400</div>
+        <h1 class="fx-section-title" style="font-size:36px">Bad Request</h1>
+        <p class="text-secondary-fx mt-3 mb-4">Something about that request didn't check out. Try again, or head back home.</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+          <a href="{% url 'landing' %}" class="fx-btn-primary text-center" style="padding:10px 24px">Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

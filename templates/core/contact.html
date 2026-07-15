@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us — FX Pulse{% endblock %}
+{% block meta_description %}Get in touch with FX Pulse — questions about signals, VIP, or billing.{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="text-center mb-4">
+          <div class="fx-section-label">Get In Touch</div>
+          <h1 class="fx-section-title" style="font-size:36px">Contact Us</h1>
+        </div>
+        <div class="fx-card">
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label>Name</label>
+              {{ form.name }}
+              {% if form.name.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.name.errors|join:" " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label>Email</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.email.errors|join:" " }}</div>{% endif %}
+            </div>
+            <div class="mb-4">
+              <label>Message</label>
+              {{ form.message }}
+              {% if form.message.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.message.errors|join:" " }}</div>{% endif %}
+            </div>
+            <button type="submit" class="fx-btn-primary w-100 text-center" style="border:none;cursor:pointer;padding:12px">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

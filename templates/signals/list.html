@@ -24,11 +24,11 @@
           </div>
           <div class="signal-price-row mt-3">
             <div class="price-item"><label>Entry</label><div class="value">{{ signal.entry_price }}</div></div>
-            <div class="price-item"><label>SL</label><div class="value" style="color:var(--accent-red)">{{ signal.stop_loss }}</div></div>
-            <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ signal.take_profit_1 }}</div></div>
+            <div class="price-item"><label>SL</label><div class="value" style="color:var(--accent-red)">{{ signal.stop_loss|default:"N/A" }}</div></div>
+            <div class="price-item"><label>TP1</label><div class="value" style="color:var(--accent-green)">{{ signal.take_profit_1|default:"N/A" }}</div></div>
           </div>
           <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:1px solid var(--border)">
-            <span class="text-muted-fx" style="font-size:12px">R:R 1:{{ signal.risk_reward }}</span>
+            <span class="text-muted-fx" style="font-size:12px">R:R 1:{{ signal.risk_reward|default:"N/A" }}</span>
             <a href="{% url 'signal_detail' signal.pk %}" class="text-blue" style="font-size:12px">View →</a>
           </div>
         </div>
@@ -37,13 +37,14 @@
       <div class="col-12 text-center py-5 text-muted-fx">No live signals right now. Check back soon.</div>
       {% endfor %}
     </div>
+    {% include 'partials/pagination.html' %}
     {% if not is_vip %}
     <div class="text-center mt-5">
       <div class="fx-card d-inline-block" style="padding:32px 48px">
         <i class="bi bi-lock-fill fs-2 text-gold d-block mb-3"></i>
         <h5 class="text-white">Unlock VIP Signals</h5>
         <p class="text-secondary-fx" style="font-size:14px">Get all signals including multi-TP targets and trade analysis.</p>
-        <a href="{% url 'plans' %}" class="fx-btn-gold">Upgrade — KES 1,000/mo</a>
+        <a href="{% url 'plans' %}" class="fx-btn-gold">Upgrade — $10/mo</a>
       </div>
     </div>
     {% endif %}

@@ -1,0 +1,15 @@
+Payment confirmed — your VIP access is active, {{ user.username }}.
+
+Plan: VIP — {{ months }} month{{ months|pluralize }}
+Amount: {{ currency }} {{ amount }}
+Reference: {{ reference }}
+Date: {{ paid_at }}
+Valid until: {{ expires_at }}
+
+{% if invite_link %}Your VIP Telegram channel invite (single-use):
+{{ invite_link }}
+{% else %}Message @FXIntelHubBot with "/vip {{ user.email }}" any time to get your VIP channel invite link.
+{% endif %}
+View your subscription: {{ site_url }}/subscriptions/my-subscription/
+
+— FX Pulse

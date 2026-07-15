@@ -1,8 +1,11 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Signal, SourceTrader
 from subscriptions.access import is_vip_user
+
+PAGE_SIZE = 20
 
 @login_required
 def signal_list(request):
@@ -12,8 +15,11 @@ def signal_list(request):
     if not is_vip:
         open_signals = open_signals.filter(tier='free')
 
+    page_obj = Paginator(open_signals, PAGE_SIZE).get_page(request.GET.get('page'))
+
     return render(request, 'signals/list.html', {
-        'signals': open_signals,
+        'signals': page_obj,
+        'page_obj': page_obj,
         'is_vip': is_vip,
     })
 
@@ -34,4 +40,8 @@ def signal_history(request):
         signals = signals.filter(pair__icontains=pair)
     if result:
         signals = signals.filter(result=result)
-    return render(request, 'signals/history.html', {'signals': signals, 'pair': pair, 'result': result})
+    page_obj = Paginator(signals, PAGE_SIZE).get_page(request.GET.get('page'))
+    return render(request, 'signals/history.html', {
+        'signals': page_obj, 'page_obj': page_obj, 'pair': pair, 'result': result,
+        'is_vip': is_vip_user(request.user),
+    })

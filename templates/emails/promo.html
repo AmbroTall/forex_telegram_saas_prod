@@ -1,0 +1,13 @@
+{% extends 'emails/base_email.html' %}
+{% block content %}
+<h1 style="font-size:20px;color:#E8EDF5;margin:0 0 12px;">You're seeing the free tier, {{ user.username }} 👀</h1>
+<p style="margin:0 0 16px;">Tracked win rate right now: <strong>{{ win_rate }}%</strong>, across {{ total_signals }} signals — with {{ total_pips }}+ pips banked on the winning side.</p>
+<p style="margin:0 0 16px;">Every one of those came with full entry, SL and TP1-TP3 levels for VIP subscribers. Free tier sees a locked alert — no levels — until it closes.</p>
+<p style="text-align:center;margin:28px 0;">
+  <a href="{{ vip_url }}" style="background-color:#3B82F6;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:6px;font-weight:600;display:inline-block;">Upgrade to VIP — $10/mo</a>
+</p>
+<p style="margin:0;color:#8A9BB5;font-size:12px;">Or paste this link into your browser:<br>{{ vip_url }}</p>
+{% endblock %}
+{% block footer_extra %}
+<p style="margin:8px 0 0;"><a href="{{ unsubscribe_url }}" style="color:#4A5E7A;font-size:11px;">Unsubscribe from these emails</a></p>
+{% endblock %}

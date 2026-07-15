@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Access Denied — FX Pulse{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 text-center">
+        <div class="fx-section-label">403</div>
+        <h1 class="fx-section-title" style="font-size:36px">Access Denied</h1>
+        <p class="text-secondary-fx mt-3 mb-4">You don't have permission to view that — it may be VIP-only, or your session may have expired.</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+          <a href="{% url 'landing' %}" class="fx-btn-primary text-center" style="padding:10px 24px">Back to Home</a>
+          <a href="{% url 'plans' %}" class="fx-btn-outline text-center" style="padding:10px 24px">View Pricing</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

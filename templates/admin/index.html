@@ -1,0 +1,7 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div style="margin-bottom:20px;">
+  <a href="{% url 'admin_overview' %}" class="button" style="display:inline-block;padding:10px 20px;background:#3B82F6;color:#fff;border-radius:4px;text-decoration:none;font-weight:600;">📊 View Full Dashboard Overview</a>
+</div>
+{{ block.super }}
+{% endblock %}

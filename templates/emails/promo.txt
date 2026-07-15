@@ -1,0 +1,12 @@
+You're seeing the free tier, {{ user.username }}.
+
+Tracked win rate right now: {{ win_rate }}%, across {{ total_signals }} signals — with {{ total_pips }}+ pips banked on the winning side.
+
+Every one of those came with full entry, SL and TP1-TP3 levels for VIP subscribers. Free tier sees a locked alert — no levels — until it closes.
+
+Upgrade to VIP — $10/mo:
+{{ vip_url }}
+
+— FX Pulse
+
+Unsubscribe from these emails: {{ unsubscribe_url }}
