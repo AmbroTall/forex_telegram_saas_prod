@@ -96,6 +96,7 @@ body {
   display: inline-block;
 }
 .fx-btn-outline:hover { background: var(--accent-blue); color: #fff; }
+.fx-btn-outline.active { background: var(--accent-blue); color: #fff; }
 
 /* ---- CARDS ---- */
 .fx-card {

@@ -1,6 +1,6 @@
-Payment confirmed — your VIP access is active, {{ user.username }}.
+Payment confirmed, your VIP access is active, {{ user.username }}.
 
-Plan: VIP — {{ months }} month{{ months|pluralize }}
+Plan: VIP, {{ months }} month{{ months|pluralize }}
 Amount: {{ currency }} {{ amount }}
 Reference: {{ reference }}
 Date: {{ paid_at }}
@@ -12,4 +12,4 @@ Valid until: {{ expires_at }}
 {% endif %}
 View your subscription: {{ site_url }}/subscriptions/my-subscription/
 
-— FX Pulse
+,  FX Pulse

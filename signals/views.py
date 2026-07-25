@@ -4,6 +4,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Signal, SourceTrader
 from subscriptions.access import is_vip_user
+from core.views import show_live_badge
 
 PAGE_SIZE = 20
 
@@ -21,6 +22,7 @@ def signal_list(request):
         'signals': page_obj,
         'page_obj': page_obj,
         'is_vip': is_vip,
+        'show_live': show_live_badge(request.user),
     })
 
 @login_required
@@ -30,7 +32,9 @@ def signal_detail(request, pk):
     if signal.tier == 'vip' and not is_vip:
         messages.info(request, "That signal is VIP-only. Upgrade to unlock it.")
         return redirect('plans')
-    return render(request, 'signals/detail.html', {'signal': signal, 'is_vip': is_vip})
+    return render(request, 'signals/detail.html', {
+        'signal': signal, 'is_vip': is_vip, 'show_live': show_live_badge(request.user),
+    })
 
 def signal_history(request):
     pair = request.GET.get('pair', '')

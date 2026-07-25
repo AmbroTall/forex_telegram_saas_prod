@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% load humanize static %}
-{% block title %}FX Pulse — Curated Forex Signals from Top Traders{% endblock %}
-{% block meta_description %}Live forex trading signals aggregated from verified, top-performing traders. Entry, stop-loss and TP1-TP3 levels, posted to Telegram in real time. Free and VIP tiers — see today's win rate and pips.{% endblock %}
-{% block og_title %}FX Pulse — Curated Forex Signals from Top Traders{% endblock %}
+{% block title %}FX Pulse - Curated Forex Signals from Top Traders{% endblock %}
+{% block meta_description %}Live forex trading signals aggregated from verified, top-performing traders. Entry, stop-loss and TP1-TP3 levels, posted to Telegram in real time. Free and VIP tiers - see today's win rate and pips.{% endblock %}
+{% block og_title %}FX Pulse - Curated Forex Signals from Top Traders{% endblock %}
 {% block og_description %}Live forex trading signals aggregated from verified, top-performing traders. Free and VIP tiers, delivered on Telegram.{% endblock %}
 {% block extra_head %}
 <script type="application/ld+json">
@@ -36,7 +36,7 @@
       <div class="col-lg-6">
         <div class="fx-hero-eyebrow">Signal Intelligence Platform</div>
         <h1>Trade with the <span class="highlight">top 1%</span> of verified traders</h1>
-        <p class="fx-hero-sub mt-4">We aggregate and curate signals from the world's best-performing forex traders across Myfxbook, Zulutrade, and eToro — filtered by data, delivered to your pocket.</p>
+        <p class="fx-hero-sub mt-4">We aggregate and curate signals from the world's best-performing forex traders across Myfxbook, Zulutrade, and eToro, filtered by data, delivered to your pocket.</p>
         <div class="d-flex gap-3 mt-5 flex-wrap">
           <a href="{% url 'plans' %}" class="fx-btn-gold">Start Free Trial</a>
           <a href="{% url 'signal_history' %}" class="fx-btn-outline">View Track Record</a>
@@ -64,8 +64,8 @@
           {% if hero_signal %}
           <div class="fx-card fx-card-glow" style="max-width:320px;margin-left:auto">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <span class="text-secondary-fx" style="font-size:12px">LIVE SIGNAL</span>
-              <span><span class="live-dot me-2"></span><span style="font-size:12px;color:var(--accent-green)">ACTIVE</span></span>
+              <span class="text-secondary-fx" style="font-size:12px">{% if show_live %}LIVE SIGNAL{% else %}SIGNAL{% endif %}</span>
+              <span>{% if show_live %}<span class="live-dot me-2"></span><span style="font-size:12px;color:var(--accent-green)">ACTIVE</span>{% else %}<span style="font-size:12px;color:var(--text-muted)">OPEN</span>{% endif %}</span>
             </div>
             <div class="d-flex justify-content-between align-items-center">
               <span class="signal-pair">{{ hero_signal.pair }}</span>
@@ -84,10 +84,10 @@
           {% else %}
           <div class="fx-card fx-card-glow" style="max-width:320px;margin-left:auto">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <span class="text-secondary-fx" style="font-size:12px">LIVE SIGNAL</span>
+              <span class="text-secondary-fx" style="font-size:12px">{% if show_live %}LIVE SIGNAL{% else %}SIGNAL{% endif %}</span>
               <span style="font-size:12px;color:var(--text-muted)">NONE YET</span>
             </div>
-            <p class="text-secondary-fx mb-0" style="font-size:13px">No live signal right now — check back soon, or join the Telegram channel to get notified the moment one opens.</p>
+            <p class="text-secondary-fx mb-0" style="font-size:13px">No live signal right now, check back soon, or join the Telegram channel to get notified the moment one opens.</p>
           </div>
           {% endif %}
           <!-- Floating stats -->
@@ -131,16 +131,16 @@
 <div class="page-section-sm" style="padding-top:28px;padding-bottom:28px">
   <div class="container">
     <div class="fx-card d-flex align-items-center justify-content-center gap-3 flex-wrap text-center mx-auto" style="max-width:560px;padding:18px 28px">
-      <span class="live-dot"></span>
+      {% if show_live %}<span class="live-dot"></span>{% endif %}
       <div>
-        <div class="text-muted-fx" style="font-size:11px;letter-spacing:1px">LIVE PNL</div>
+        <div class="text-muted-fx" style="font-size:11px;letter-spacing:1px">{% if show_live %}LIVE PNL{% else %}PNL{% endif %}</div>
         <div class="mono fw-700" style="font-size:24px;color:{% if live_pnl.pnl >= 0 %}var(--accent-green){% else %}var(--accent-red){% endif %}">
           {% if live_pnl.pnl >= 0 %}+{% endif %}${{ live_pnl.pnl }}
           <span style="font-size:14px;font-weight:500">({% if live_pnl.pips >= 0 %}+{% endif %}{{ live_pnl.pips }} pips)</span>
         </div>
       </div>
       <span class="text-muted-fx" style="font-size:11px" title="Tracked via our signal verification account, updated every sync">
-        across {{ live_pnl.count }} active signal{{ live_pnl.count|pluralize }} · tracked live <i class="bi bi-info-circle"></i>
+        across {{ live_pnl.count }} active signal{{ live_pnl.count|pluralize }}{% if show_live %} - tracked live{% endif %} <i class="bi bi-info-circle"></i>
       </span>
     </div>
   </div>
@@ -189,7 +189,7 @@
         </div>
       </div>
       {% empty %}
-      <div class="col-12 text-center text-muted-fx py-5">Signals will appear here once added. <a href="/admin/signals/signal/add/" class="text-blue">Add via admin →</a></div>
+      <div class="col-12 text-center text-muted-fx py-5">Signals will appear here once added. <a href="/admin/signals/signal/add/" class="text-blue">Add via admin -></a></div>
       {% endfor %}
     </div>
     <div class="text-center mt-4">
@@ -250,7 +250,7 @@
           <div class="mono text-blue mb-3" style="font-size:32px;font-weight:700;opacity:0.3">0{{ step }}</div>
           {% if step == "1" %}
           <h5 class="text-white fw-600">We Track the Best</h5>
-          <p class="text-secondary-fx" style="font-size:14px">Our system monitors thousands of traders across Myfxbook, Zulutrade, and eToro — scoring each by win rate, drawdown, risk/reward, and consistency.</p>
+          <p class="text-secondary-fx" style="font-size:14px">Our system monitors thousands of traders across Myfxbook, Zulutrade, and eToro, scoring each by win rate, drawdown, risk/reward, and consistency.</p>
           {% elif step == "2" %}
           <h5 class="text-white fw-600">Signals Are Curated</h5>
           <p class="text-secondary-fx" style="font-size:14px">Only signals from traders scoring 70%+ win rate with controlled drawdown pass our filter. Every signal includes entry, SL, and up to 3 TP targets.</p>
@@ -277,7 +277,7 @@
     <p class="text-secondary-fx mt-3 mb-5">Start free. Upgrade when you see the results.</p>
     <div class="d-flex gap-3 justify-content-center flex-wrap">
       <a href="https://t.me/fxpulselive" class="fx-btn-outline" target="_blank"><i class="bi bi-telegram me-2"></i>Join Free Telegram</a>
-      <a href="{% url 'plans' %}" class="fx-btn-gold">Go VIP — $10/mo</a>
+      <a href="{% url 'plans' %}" class="fx-btn-gold">Go VIP, $10/mo</a>
     </div>
   </div>
 </section>

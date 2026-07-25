@@ -20,6 +20,17 @@ from .forms import ContactForm, ProfileForm, RegisterForm
 from .models import ContactMessage
 from .tokens import email_verification_token
 
+def is_forex_trading_day():
+    """Forex markets are closed weekends — used to gate the 'LIVE' badges/
+    labels for regular users (staff/admin always see them, same as the
+    staff-only admin_overview dashboard, which never hides Live PNL)."""
+    return timezone.localtime(timezone.now()).weekday() < 5  # Mon=0 ... Fri=4
+
+
+def show_live_badge(user):
+    return is_forex_trading_day() or user.is_staff
+
+
 def _stats():
     closed = Signal.objects.filter(status='closed')
     total = closed.count()
@@ -45,11 +56,13 @@ def _live_pnl():
     }
 
 
-def _traders_ranked_by_real_performance(traders_qs):
+def _traders_ranked_by_real_performance(traders_qs, sort_by='win_rate'):
     """SourceTrader.win_rate/total_pips/total_signals are stale/unset for
     ZuluTrade traders (only the Myfxbook sync path ever writes them) — compute
     real performance from closed Signal rows instead, so the leaderboard and
-    landing page reflect actual trade outcomes rather than default zeros."""
+    landing page reflect actual trade outcomes rather than default zeros.
+    sort_by='pips' ranks by computed_total_pips instead of win rate — see
+    core/views.py:leaderboard, which exposes this as a ?sort= toggle."""
     traders = list(traders_qs)
     for t in traders:
         closed = Signal.objects.filter(source_trader=t, status='closed')
@@ -58,7 +71,8 @@ def _traders_ranked_by_real_performance(traders_qs):
         t.computed_win_rate = round(wins / total * 100, 1) if total else 0
         t.computed_total_pips = closed.filter(result='win').aggregate(Sum('pips_gained'))['pips_gained__sum'] or 0
         t.computed_total_signals = total
-    traders.sort(key=lambda t: t.computed_win_rate, reverse=True)
+    sort_key = (lambda t: t.computed_total_pips) if sort_by == 'pips' else (lambda t: t.computed_win_rate)
+    traders.sort(key=sort_key, reverse=True)
     return traders
 
 
@@ -69,7 +83,7 @@ def landing(request):
     return render(request, 'core/landing.html', {
         'top_signals': top_signals, 'top_traders': top_traders,
         'hero_signal': hero_signal, 'stats': _stats(), 'live_pnl': _live_pnl(),
-        'is_vip': is_vip_user(request.user)})
+        'is_vip': is_vip_user(request.user), 'show_live': show_live_badge(request.user)})
 
 @login_required
 def dashboard(request):
@@ -87,13 +101,16 @@ def dashboard(request):
     return render(request, 'core/dashboard.html', {
         'subscription': sub, 'is_vip': is_vip,
         'live_signals': live_signals, 'recent_signals': recent_signals,
-        'stats': _stats(), 'live_pnl': _live_pnl(),
+        'stats': _stats(), 'live_pnl': _live_pnl(), 'show_live': show_live_badge(request.user),
         'referral_link': f'{settings.SITE_URL}/register/?ref={sub.referral_code}'})
 
 def leaderboard(request):
-    traders = _traders_ranked_by_real_performance(SourceTrader.objects.all())
+    sort_by = request.GET.get('sort', 'win_rate')
+    if sort_by not in ('win_rate', 'pips'):
+        sort_by = 'win_rate'
+    traders = _traders_ranked_by_real_performance(SourceTrader.objects.all(), sort_by=sort_by)
     page_obj = Paginator(traders, PAGE_SIZE).get_page(request.GET.get('page'))
-    return render(request, 'core/leaderboard.html', {'traders': page_obj, 'page_obj': page_obj})
+    return render(request, 'core/leaderboard.html', {'traders': page_obj, 'page_obj': page_obj, 'sort_by': sort_by})
 
 def register(request):
     if request.user.is_authenticated:
@@ -108,6 +125,7 @@ def register(request):
                 user=user, defaults={
                     'phone_number': form.cleaned_data['phone_number'],
                     'agreed_to_terms_at': timezone.now(),
+                    'promo_sequence_started_at': timezone.now(),
                 })
             if ref_code:
                 from subscriptions.models import Referral, Subscription as Sub
@@ -115,6 +133,12 @@ def register(request):
                 if referrer_sub:
                     Referral.objects.create(referrer=referrer_sub.user, referred_user=user, code_used=ref_code)
             send_welcome_email(request, user)
+            # login() needs to know which backend authenticated this user
+            # whenever more than one is configured (settings.AUTHENTICATION_BACKENDS
+            # now has two, for email-or-username login) — there's no real
+            # ambiguity here since the account was just created, so pick the
+            # first (default) backend explicitly rather than re-authenticating.
+            user.backend = settings.AUTHENTICATION_BACKENDS[0]
             login(request, user)
             return redirect(next_url)
     else:

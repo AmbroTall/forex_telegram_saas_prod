@@ -2,10 +2,10 @@
 {% block content %}
 {% if overdue %}
 <h1 style="font-size:20px;color:#E8EDF5;margin:0 0 12px;">Your VIP access has expired</h1>
-<p style="margin:0 0 16px;">Hey {{ user.username }} — your VIP subscription expired on {{ expires_at|date:"M d, Y" }}. You've been moved back to the free tier — locked alerts only, no live levels.</p>
+<p style="margin:0 0 16px;">Hey {{ user.username }}, your VIP subscription expired on {{ expires_at|date:"M d, Y" }}. You've been moved back to the free tier, locked alerts only, no live levels.</p>
 {% else %}
 <h1 style="font-size:20px;color:#E8EDF5;margin:0 0 12px;">Your VIP access expires soon</h1>
-<p style="margin:0 0 16px;">Hey {{ user.username }} — your VIP subscription expires on {{ expires_at|date:"M d, Y" }}. Renew now to keep full signals with TP1/TP2/TP3 uninterrupted.</p>
+<p style="margin:0 0 16px;">Hey {{ user.username }}, your VIP subscription expires on {{ expires_at|date:"M d, Y" }}. Renew now to keep full signals with TP1/TP2/TP3 uninterrupted.</p>
 {% endif %}
 <p style="text-align:center;margin:28px 0;">
   <a href="{{ renew_url }}" style="background-color:#3B82F6;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:6px;font-weight:600;display:inline-block;">Renew VIP</a>

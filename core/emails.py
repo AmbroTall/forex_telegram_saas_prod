@@ -38,7 +38,17 @@ def _connection_for(from_email):
     )
 
 
-def _send(subject, template_base, context, to_email, from_email=None, reply_to=None, list_unsubscribe_url=None):
+def _send(subject, template_base, context, to_email, from_email=None, reply_to=None, list_unsubscribe_url=None, require_registered=True):
+    if require_registered:
+        from django.contrib.auth.models import User
+        # Every automated email is tied to an account action (welcome, receipt,
+        # promo, etc.) — this is a last-line guard against ever mailing an
+        # address that isn't an actual registered user. Contact-form replies
+        # are the one legitimate exception (see require_registered=False below),
+        # since those go to whoever typed the form in, registered or not.
+        if not User.objects.filter(email__iexact=to_email).exists():
+            logger.warning('Refusing to send %r to unregistered address %s', template_base, to_email)
+            return
     from_email = from_email or settings.DEFAULT_FROM_EMAIL
     html_body = render_to_string(f'emails/{template_base}.html', context)
     text_body = render_to_string(f'emails/{template_base}.txt', context)
@@ -73,7 +83,7 @@ def send_welcome_email(request, user):
     verify_path = f'/verify-email/{uid}/{token}/'
     verify_url = f'{request.scheme}://{request.get_host()}{verify_path}'
     _send(
-        subject='Welcome to FX Pulse — confirm your email',
+        subject='Welcome to FX Pulse - confirm your email',
         template_base='welcome',
         context={'user': user, 'verify_url': verify_url},
         to_email=user.email,
@@ -108,7 +118,7 @@ def send_receipt_email(payment, invite_link=None):
     user = payment.user
     sub = user.subscription
     _send(
-        subject=f'FX Pulse VIP receipt — {payment.currency} {payment.amount}',
+        subject=f'FX Pulse VIP receipt - {payment.currency} {payment.amount}',
         template_base='receipt',
         context={
             'user': user,
@@ -158,7 +168,7 @@ def send_referral_reward_email(referral):
     Payout itself is manual/admin-verified (see subscriptions.admin), so
     this is a notification, not a payment confirmation."""
     _send(
-        subject=f"You earned KES {referral.reward_amount_kes} — referral reward",
+        subject=f"You earned KES {referral.reward_amount_kes} - referral reward",
         template_base='referral_reward',
         context={
             'user': referral.referrer,
@@ -171,6 +181,8 @@ def send_referral_reward_email(referral):
 
 
 def send_contact_notification(name, email, message):
+    # Goes to our own support inbox, not necessarily a registered user's
+    # address, so the require_registered guard in _send() doesn't apply here.
     _send(
         subject=f'Contact form: {name}',
         template_base='contact_notification',
@@ -178,16 +190,20 @@ def send_contact_notification(name, email, message):
         to_email=settings.SUPPORT_EMAIL,
         from_email=settings.SUPPORT_EMAIL,
         reply_to=email,
+        require_registered=False,
     )
 
 
 def send_contact_autoreply(name, email, message):
+    # Replies to whoever filled in the contact form, registered or not, so
+    # the require_registered guard in _send() doesn't apply here.
     _send(
-        subject="We got your message — FX Pulse",
+        subject="We got your message - FX Pulse",
         template_base='contact_autoreply',
         context={'name': name, 'message': message},
         to_email=email,
         from_email=settings.SUPPORT_EMAIL,
+        require_registered=False,
     )
 
 
@@ -205,7 +221,7 @@ def send_promo_email(user):
     stats = _stats()
     unsub_url = unsubscribe_url(user)
     _send(
-        subject=f"You're missing {stats['win_rate']}% win rate signals — upgrade to VIP",
+        subject=f"You're missing {stats['win_rate']}% win rate signals - upgrade to VIP",
         template_base='promo',
         context={
             'user': user,

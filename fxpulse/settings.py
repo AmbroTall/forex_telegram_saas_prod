@@ -95,6 +95,14 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
+# EmailOrUsernameModelBackend first so the login form's one 'username' field
+# also accepts an email address; ModelBackend stays as a fallback (also
+# covers the admin login, which authenticates the same way).
+AUTHENTICATION_BACKENDS = [
+    'core.auth_backends.EmailOrUsernameModelBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
 CELERY_BROKER_URL = os.environ.get('REDIS_URL', 'redis://redis:6379/0')
 CELERY_RESULT_BACKEND = os.environ.get('REDIS_URL', 'redis://redis:6379/0')
 # Without this, Celery Beat interprets crontab hours as UTC — the FOMO
@@ -136,8 +144,12 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(hour=9, minute=0),
     },
     'send-promo-campaign': {
+        # Daily, not weekly — the burst-then-monthly cadence in
+        # core.tasks.send_promo_campaign_task needs day-level granularity to
+        # land its first 3 emails within a week; most days it just finds no
+        # one due yet.
         'task': 'core.tasks.send_promo_campaign_task',
-        'schedule': crontab(day_of_week='monday', hour=10, minute=0),
+        'schedule': crontab(hour=10, minute=0),
     },
 }
 

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Login — FX Pulse{% endblock %}
+{% block title %}Login - FX Pulse{% endblock %}
 {% block robots_meta %}noindex, nofollow{% endblock %}
 {% block content %}
 <section class="page-section">
@@ -14,7 +14,7 @@
           <form method="post">
             {% csrf_token %}
             <div class="mb-3">
-              <label>Username</label>
+              <label>Username or Email</label>
               <input name="username" class="form-control fx-form-control" required autofocus>
             </div>
             <div class="mb-2">
@@ -29,7 +29,7 @@
           </form>
           <div class="text-center mt-4">
             <span class="text-muted-fx" style="font-size:13px">Don't have an account? </span>
-            <a href="{% url 'register' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="text-blue" style="font-size:13px">Get started →</a>
+            <a href="{% url 'register' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="text-blue" style="font-size:13px">Get started -></a>
           </div>
         </div>
       </div>

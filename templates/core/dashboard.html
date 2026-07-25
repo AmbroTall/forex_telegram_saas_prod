@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% block title %}Dashboard — FX Pulse{% endblock %}
+{% block title %}Dashboard - FX Pulse{% endblock %}
 {% block robots_meta %}noindex, nofollow{% endblock %}
 {% block content %}
 
@@ -35,12 +35,12 @@
     </div>
     {% if live_pnl.count %}
     <div class="d-flex align-items-center gap-2 mt-3" style="font-size:13px" title="Tracked via our signal verification account, updated every sync">
-      <span class="live-dot"></span>
-      <span class="text-muted-fx">Live PNL</span>
+      {% if show_live %}<span class="live-dot"></span>{% endif %}
+      <span class="text-muted-fx">{% if show_live %}Live PNL{% else %}PNL{% endif %}</span>
       <span class="mono fw-600" style="color:{% if live_pnl.pnl >= 0 %}var(--accent-green){% else %}var(--accent-red){% endif %}">
         {% if live_pnl.pnl >= 0 %}+{% endif %}${{ live_pnl.pnl }} ({% if live_pnl.pips >= 0 %}+{% endif %}{{ live_pnl.pips }} pips)
       </span>
-      <span class="text-muted-fx" style="font-size:11px">· {{ live_pnl.count }} active <i class="bi bi-info-circle"></i></span>
+      <span class="text-muted-fx" style="font-size:11px">- {{ live_pnl.count }} active <i class="bi bi-info-circle"></i></span>
     </div>
     {% endif %}
   </div>
@@ -52,7 +52,7 @@
     <!-- LIVE SIGNALS -->
     <div class="col-lg-7">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="text-white fw-600 mb-0"><span class="live-dot me-2"></span>Live Signals</h5>
+        <h5 class="text-white fw-600 mb-0">{% if show_live %}<span class="live-dot me-2"></span>Live Signals{% else %}Signals{% endif %}</h5>
         {% if not is_vip %}
           <a href="{% url 'plans' %}" class="fx-btn-gold" style="padding:6px 16px;font-size:13px">Unlock All</a>
         {% endif %}
@@ -83,7 +83,7 @@
         {% endif %}
         <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:1px solid var(--border)">
           <span class="text-muted-fx" style="font-size:12px">{{ signal.source_trader.display_name }} · R:R 1:{{ signal.risk_reward|default:"N/A" }}</span>
-          <a href="{% url 'signal_detail' signal.pk %}" class="text-blue" style="font-size:12px">Details →</a>
+          <a href="{% url 'signal_detail' signal.pk %}" class="text-blue" style="font-size:12px">Details -></a>
         </div>
       </div>
       {% empty %}
@@ -98,7 +98,7 @@
         <i class="bi bi-lock-fill fs-3 text-gold mb-3 d-block"></i>
         <h6 class="text-white">VIP signals are locked</h6>
         <p class="text-secondary-fx" style="font-size:13px">Upgrade to VIP to see all live signals including multi-TP targets and full analysis.</p>
-        <a href="{% url 'plans' %}" class="fx-btn-gold">Upgrade — $10/mo</a>
+        <a href="{% url 'plans' %}" class="fx-btn-gold">Upgrade, $10/mo</a>
       </div>
       {% endif %}
     </div>
@@ -131,7 +131,7 @@
         </table>
       </div>
       <div class="text-center mt-3">
-        <a href="{% url 'signal_history' %}" class="text-blue" style="font-size:13px">View full history →</a>
+        <a href="{% url 'signal_history' %}" class="text-blue" style="font-size:13px">View full history -></a>
       </div>
 
       <!-- Telegram Box -->

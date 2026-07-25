@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}My Subscription — FX Pulse{% endblock %}
+{% block title %}My Subscription - FX Pulse{% endblock %}
 {% block robots_meta %}noindex, nofollow{% endblock %}
 {% block content %}
 <section class="page-section">
@@ -43,7 +43,7 @@
                 <td><span class="result-badge result-{% if p.status == 'confirmed' %}win{% elif p.status == 'failed' %}loss{% else %}pending{% endif %}">{{ p.status|upper }}</span></td>
               </tr>
               {% empty %}
-              <tr><td colspan="5" class="text-center text-muted-fx py-4">No payments yet. <a href="{% url 'plans' %}" class="text-blue">Upgrade to VIP →</a></td></tr>
+              <tr><td colspan="5" class="text-center text-muted-fx py-4">No payments yet. <a href="{% url 'plans' %}" class="text-blue">Upgrade to VIP -></a></td></tr>
               {% endfor %}
             </tbody>
           </table>
@@ -52,7 +52,7 @@
 
         <h5 class="text-white fw-600 mb-3 mt-5">🎁 Refer & Earn</h5>
         <div class="fx-card mb-4">
-          <p class="text-secondary-fx mb-3" style="font-size:14px">Share your link — get KES 100 cashback for every friend who goes VIP.</p>
+          <p class="text-secondary-fx mb-3" style="font-size:14px">Share your link, get KES 100 cashback for every friend who goes VIP.</p>
           <div class="d-flex gap-2 flex-wrap align-items-center">
             <input readonly value="{{ referral_link }}" class="form-control fx-form-control" style="flex:1;min-width:220px;font-size:13px" onclick="this.select()">
             <button type="button" class="fx-btn-outline" style="padding:8px 16px;font-size:13px" onclick="navigator.clipboard.writeText('{{ referral_link }}');this.textContent='Copied!'">Copy</button>

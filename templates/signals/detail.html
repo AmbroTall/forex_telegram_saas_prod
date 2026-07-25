@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}{{ signal.pair }} Signal — FX Pulse{% endblock %}
+{% block title %}{{ signal.pair }} Signal - FX Pulse{% endblock %}
 {% block robots_meta %}noindex, nofollow{% endblock %}
 {% block content %}
 <section class="page-section">
@@ -15,7 +15,7 @@
             </div>
             <div class="d-flex flex-column align-items-end gap-2">
               <span class="signal-direction direction-{{ signal.direction }}">{{ signal.direction|upper }}</span>
-              {% if signal.status == 'closed' %}<span class="result-badge result-{{ signal.result }}">{{ signal.result|upper }}</span>{% else %}<span class="result-badge result-open">LIVE</span>{% endif %}
+              {% if signal.status == 'closed' %}<span class="result-badge result-{{ signal.result }}">{{ signal.result|upper }}</span>{% else %}<span class="result-badge result-open">{% if show_live %}LIVE{% else %}OPEN{% endif %}</span>{% endif %}
               {% if signal.tier == 'vip' %}<span class="vip-tag">VIP</span>{% endif %}
             </div>
           </div>
@@ -37,7 +37,7 @@
             {% endif %}
           </div>
           {% if signal.sl_tp_estimated %}
-          <div class="text-muted-fx mt-2" style="font-size:12px"><i class="bi bi-info-circle me-1"></i>Stop loss/take profit estimated by FX Pulse — not set by the source trader.</div>
+          <div class="text-muted-fx mt-2" style="font-size:12px"><i class="bi bi-info-circle me-1"></i>Stop loss/take profit estimated by FX Pulse, not set by the source trader.</div>
           {% endif %}
           <div class="d-flex gap-4 mt-4 pt-4" style="border-top:1px solid var(--border)">
             <div><div class="text-muted-fx" style="font-size:11px">R:R RATIO</div><div class="mono text-blue fw-600">1:{{ signal.risk_reward|default:"N/A" }}</div></div>

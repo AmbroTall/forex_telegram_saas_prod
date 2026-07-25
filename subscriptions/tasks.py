@@ -50,7 +50,13 @@ def send_renewal_reminders_task():
         send_renewal_reminder_email(sub, overdue=True)
         sub.plan = 'free'
         sub.last_renewal_reminder_sent_at = now
-        sub.save(update_fields=['plan', 'last_renewal_reminder_sent_at'])
+        # Restart the win-back drip (core.tasks.send_promo_campaign_task) from
+        # scratch now that they're back on free — same burst-then-monthly
+        # sequence a brand new signup gets, not "already used up" from
+        # whatever they got while they were still VIP.
+        sub.promo_sequence_count = 0
+        sub.promo_sequence_started_at = now
+        sub.save(update_fields=['plan', 'last_renewal_reminder_sent_at', 'promo_sequence_count', 'promo_sequence_started_at'])
         overdue_sent += 1
 
     soon_cutoff = now + timedelta(days=REMIND_WITHIN_DAYS)

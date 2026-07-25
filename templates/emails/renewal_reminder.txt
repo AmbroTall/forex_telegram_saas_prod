@@ -1,10 +1,10 @@
 {% if overdue %}Your VIP access has expired, {{ user.username }}.
 
-Your VIP subscription expired on {{ expires_at|date:"M d, Y" }}. You've been moved back to the free tier — locked alerts only, no live levels.
+Your VIP subscription expired on {{ expires_at|date:"M d, Y" }}. You've been moved back to the free tier, locked alerts only, no live levels.
 {% else %}Your VIP access expires soon, {{ user.username }}.
 
 Your VIP subscription expires on {{ expires_at|date:"M d, Y" }}. Renew now to keep full signals with TP1/TP2/TP3 uninterrupted.
 {% endif %}
 Renew VIP: {{ renew_url }}
 
-— FX Pulse
+,  FX Pulse

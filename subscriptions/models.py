@@ -40,6 +40,12 @@ class Subscription(models.Model):
     agreed_to_terms_at = models.DateTimeField(null=True, blank=True)
     last_promo_sent_at = models.DateTimeField(null=True, blank=True)
     last_renewal_reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    # Tracks the win-back/FOMO drip (core.tasks.send_promo_campaign_task): up
+    # to 3 emails a few days apart right after promo_sequence_started_at
+    # (set at registration, and reset whenever a lapsed VIP gets downgraded
+    # back to free), then a standing monthly cadence after that.
+    promo_sequence_count = models.PositiveIntegerField(default=0)
+    promo_sequence_started_at = models.DateTimeField(null=True, blank=True)
     referral_code = models.CharField(max_length=12, unique=True, default=_generate_referral_code)
 
     def __str__(self):

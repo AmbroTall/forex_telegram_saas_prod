@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% block title %}Signal History & Track Record — FX Pulse{% endblock %}
-{% block meta_description %}Browse FX Pulse's closed signal history — every trade result, win rate and pips gained from our verified trader network.{% endblock %}
+{% block title %}Signal History & Track Record - FX Pulse{% endblock %}
+{% block meta_description %}Browse FX Pulse's closed signal history - every trade result, win rate and pips gained from our verified trader network.{% endblock %}
 {% block content %}
 <section class="page-section">
   <div class="container">
@@ -63,7 +63,7 @@
     </div>
     {% if not is_vip %}
     <div class="text-center mt-4">
-      <p class="text-muted-fx" style="font-size:13px">🔒 Entry/SL/TP levels are VIP-only. <a href="{% url 'plans' %}" class="text-blue">Upgrade to see them →</a></p>
+      <p class="text-muted-fx" style="font-size:13px">🔒 Entry/SL/TP levels are VIP-only. <a href="{% url 'plans' %}" class="text-blue">Upgrade to see them -></a></p>
     </div>
     {% endif %}
     {% include 'partials/pagination.html' %}

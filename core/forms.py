@@ -24,6 +24,15 @@ class RegisterForm(UserCreationForm):
             else:
                 field.widget.attrs.update({'class': 'form-control fx-form-control'})
 
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        # Emails must be unique since login now accepts either username or
+        # email (core.auth_backends.EmailOrUsernameModelBackend) — a shared
+        # email would make that lookup ambiguous.
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
+
     def save(self, commit=True):
         user = super().save(commit=False)
         user.email = self.cleaned_data['email']
@@ -60,3 +69,9 @@ class ProfileForm(forms.ModelForm):
             self.fields['mpesa_number'].initial = subscription.mpesa_number
         for field in self.fields.values():
             field.widget.attrs.update({'class': 'form-control fx-form-control'})
+
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
