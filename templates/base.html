@@ -79,7 +79,7 @@
 <footer class="fx-footer mt-5">
   <div class="container">
     <div class="row g-4">
-      <div class="col-lg-4">
+      <div class="col-lg-3">
         <div class="fx-brand mb-3">
           <span class="brand-icon">⚡</span>
           <span class="brand-text">FX<span class="brand-accent">PULSE</span></span>
@@ -109,7 +109,14 @@
           <li><a href="{% url 'my_subscription' %}" class="footer-link">Subscription</a></li>
         </ul>
       </div>
-      <div class="col-lg-4">
+      <div class="col-lg-2 col-6">
+        <h6 class="text-white mb-3">Legal</h6>
+        <ul class="list-unstyled">
+          <li><a href="{% url 'terms' %}" class="footer-link">Terms &amp; Conditions</a></li>
+          <li><a href="{% url 'privacy' %}" class="footer-link">Privacy Policy</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
         <h6 class="text-white mb-3">Join Our Telegram</h6>
         <div class="fx-telegram-box">
           <i class="bi bi-telegram fs-4 text-primary"></i>

@@ -561,3 +561,15 @@ label { color: var(--text-secondary); font-size: 13px; font-weight: 500; margin-
   .pricing-card { padding: 24px; }
   .signal-price-row { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---- LEGAL PAGES (Terms / Privacy) ---- */
+.fx-legal h2 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--text-primary);
+  margin: 28px 0 12px;
+}
+.fx-legal h2:first-of-type { margin-top: 0; }
+.fx-legal p, .fx-legal li { color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+.fx-legal ul { padding-left: 20px; margin-bottom: 16px; }
+.fx-legal a { color: var(--accent-blue); }

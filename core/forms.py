@@ -8,6 +8,9 @@ class RegisterForm(UserCreationForm):
     phone_number = forms.CharField(
         required=True, max_length=20, label='Phone Number',
         help_text='Required. Not verified yet — phone verification is coming in a future update.')
+    agree_to_terms = forms.BooleanField(
+        required=True, label='I agree to the Terms & Conditions and Privacy Policy',
+        error_messages={'required': 'You must agree to the Terms & Conditions and Privacy Policy to register.'})
 
     class Meta:
         model = User
@@ -15,8 +18,11 @@ class RegisterForm(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            field.widget.attrs.update({'class': 'form-control fx-form-control'})
+        for name, field in self.fields.items():
+            if isinstance(field.widget, forms.CheckboxInput):
+                field.widget.attrs.update({'class': 'form-check-input'})
+            else:
+                field.widget.attrs.update({'class': 'form-control fx-form-control'})
 
     def save(self, commit=True):
         user = super().save(commit=False)

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Terms & Conditions — FX Pulse{% endblock %}
+{% block meta_description %}FX Pulse Terms & Conditions — subscription billing, trading risk disclosures, and account terms.{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="text-center mb-4">
+          <div class="fx-section-label">Legal</div>
+          <h1 class="fx-section-title" style="font-size:36px">Terms &amp; Conditions</h1>
+          <p class="text-muted-fx" style="font-size:13px">Last updated: {{ last_updated }}</p>
+        </div>
+        <div class="fx-card fx-legal">
+
+          <div class="alert alert-danger fx-alert mb-4" style="font-size:13px">
+            <strong>Draft notice:</strong> this page is a first-pass draft prepared to cover FX Pulse's
+            actual features (signal aggregation, Telegram delivery, Paystack/M-Pesa billing, referrals).
+            It has not been reviewed by a lawyer. Have qualified legal counsel review and adapt it —
+            particularly the refund, liability, and governing-law sections — before relying on it.
+          </div>
+
+          <h2>1. Who we are</h2>
+          <p>FX Pulse ("FX Pulse", "we", "us", "our") is a forex signal aggregation service operated from
+          Nairobi, Kenya. We collect trading signals from independent source traders and platforms, format
+          them, and distribute them to subscribers via our website and Telegram. By creating an account or
+          subscribing to any plan, you agree to these Terms & Conditions and to our
+          <a href="{% url 'privacy' %}">Privacy Policy</a>.</p>
+
+          <h2>2. Not financial advice — trading risk</h2>
+          <p>FX Pulse is a signal-aggregation and notification service only. Nothing on this site, in our
+          Telegram channels, or in any email is investment, financial, legal, or tax advice, and nothing
+          constitutes a recommendation or solicitation to buy or sell any financial instrument.</p>
+          <p>Foreign exchange and CFD trading carries a high level of risk and may not be suitable for all
+          investors. You can lose some or all of your invested capital, and losses can exceed deposits
+          depending on your broker and instrument. Leverage can work against you as much as for you. You
+          are solely responsible for evaluating each signal, for your own trading decisions, for the broker
+          and account you trade with, and for your own risk management (including position sizing and use
+          of stop-loss orders).</p>
+          <p>Past performance — including any win rate, pip count, or leaderboard statistic shown on this
+          site — is not indicative of future results. Statistics are calculated from closed signals in our
+          own database and are not independently audited.</p>
+
+          <h2>3. Eligibility and your account</h2>
+          <ul>
+            <li>You must be at least 18 years old to create an account or subscribe.</li>
+            <li>You must provide accurate registration information (including a working email address) and
+            keep your login credentials confidential. You are responsible for all activity under your
+            account.</li>
+            <li>We may suspend or terminate accounts used for fraud, abuse, unauthorized resale or
+            redistribution of signals or channel content, or violation of these Terms.</li>
+          </ul>
+
+          <h2>4. Subscription plans and billing</h2>
+          <ul>
+            <li>We offer a Free tier and a paid VIP tier. Plan features and pricing are shown on our
+            <a href="{% url 'plans' %}">Pricing page</a> and may change from time to time; changes apply to
+            future billing cycles, not to a period you've already paid for.</li>
+            <li>Payments are processed by our payment processor, Paystack, and (for legacy/manual top-ups)
+            by M-Pesa. We do not store your full card or mobile-money credentials — those are handled by the
+            payment processor directly.</li>
+            <li>VIP access is activated for the period you paid for (shown at checkout and in your receipt
+            email) and does not renew automatically unless the checkout flow you used explicitly says so.
+            It is your responsibility to renew before expiry if you want uninterrupted access.</li>
+            <li><strong>Refunds:</strong> because VIP access unlocks digital content (signal levels and the
+            VIP Telegram channel) immediately on payment, payments are generally non-refundable once VIP
+            access has been granted, except where required by applicable law or at our discretion for a
+            genuine billing error. Contact <a href="mailto:{{ support_email }}">{{ support_email }}</a> if
+            you believe you were charged in error.</li>
+          </ul>
+
+          <h2>5. Referral program</h2>
+          <p>Where offered, referral rewards are paid only once the referred user makes a qualifying VIP
+          payment, are subject to manual verification, and may be withheld or reversed if we reasonably
+          suspect abuse (e.g. self-referral, fake accounts, or payment reversal/chargeback on the qualifying
+          payment). We may change or discontinue the referral program at any time for new referrals.</p>
+
+          <h2>6. Telegram delivery</h2>
+          <p>Free and VIP signals are also posted to our Telegram channels. Your use of Telegram is subject
+          to Telegram's own terms of service and privacy policy, which we do not control. Losing access to a
+          Telegram channel does not entitle you to a refund if you still have equivalent access via the
+          website dashboard for the plan you paid for.</p>
+
+          <h2>7. Acceptable use</h2>
+          <p>You agree not to: redistribute, resell, or publicly repost VIP signals or channel content;
+          attempt to circumvent tier/paywall gating; scrape or bulk-extract data from the site; or use the
+          service in a way that violates applicable law.</p>
+
+          <h2>8. Limitation of liability</h2>
+          <p>To the fullest extent permitted by law, FX Pulse and its operators are not liable for any
+          trading losses, lost profits, or indirect, incidental, or consequential damages arising from your
+          use of any signal, statistic, or content we provide, or from downtime, delayed signal delivery, or
+          inaccuracies in signals sourced from third-party traders. Our total liability for any claim
+          relating to the service is limited to the amount you paid us in the 3 months preceding the claim.</p>
+
+          <h2>9. Changes to these Terms</h2>
+          <p>We may update these Terms from time to time. Material changes will be reflected by an updated
+          "Last updated" date above; continued use of the service after a change constitutes acceptance of
+          the revised Terms.</p>
+
+          <h2>10. Governing law</h2>
+          <p>These Terms are governed by the laws of the Republic of Kenya, without regard to conflict-of-law
+          principles. <em>[Placeholder — confirm the intended governing law and dispute-resolution forum
+          with counsel, especially if you expect subscribers outside Kenya.]</em></p>
+
+          <h2>11. Contact</h2>
+          <p>Questions about these Terms: <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

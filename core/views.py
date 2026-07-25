@@ -105,7 +105,10 @@ def register(request):
         if form.is_valid():
             user = form.save()
             Subscription.objects.update_or_create(
-                user=user, defaults={'phone_number': form.cleaned_data['phone_number']})
+                user=user, defaults={
+                    'phone_number': form.cleaned_data['phone_number'],
+                    'agreed_to_terms_at': timezone.now(),
+                })
             if ref_code:
                 from subscriptions.models import Referral, Subscription as Sub
                 referrer_sub = Sub.objects.filter(referral_code=ref_code).exclude(user=user).first()
@@ -192,3 +195,17 @@ def contact(request):
     else:
         form = ContactForm()
     return render(request, 'core/contact.html', {'form': form})
+
+LEGAL_LAST_UPDATED = 'July 25, 2026'
+
+def terms(request):
+    return render(request, 'core/terms.html', {
+        'last_updated': LEGAL_LAST_UPDATED,
+        'support_email': settings.SUPPORT_EMAIL,
+    })
+
+def privacy(request):
+    return render(request, 'core/privacy.html', {
+        'last_updated': LEGAL_LAST_UPDATED,
+        'support_email': settings.SUPPORT_EMAIL,
+    })

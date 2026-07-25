@@ -10,4 +10,6 @@ urlpatterns = [
     path('resend-verification/', views.resend_verification, name='resend_verification'),
     path('contact/', views.contact, name='contact'),
     path('unsubscribe/<uidb64>/<token>/', views.unsubscribe, name='unsubscribe'),
+    path('terms/', views.terms, name='terms'),
+    path('privacy/', views.privacy, name='privacy'),
 ]

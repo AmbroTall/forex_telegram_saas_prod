@@ -33,6 +33,11 @@ class Subscription(models.Model):
     # — never applied to transactional mail (verification, password reset,
     # receipts), which isn't legally required to offer an unsubscribe.
     marketing_opt_out = models.BooleanField(default=False)
+    # Set at registration when the user ticks the Terms/Privacy checkbox —
+    # null for accounts created before this field existed (e.g. via Telegram,
+    # see telegram_bot.inbound._get_or_create_user) or before this requirement
+    # was added, so absence isn't itself proof of never having agreed.
+    agreed_to_terms_at = models.DateTimeField(null=True, blank=True)
     last_promo_sent_at = models.DateTimeField(null=True, blank=True)
     last_renewal_reminder_sent_at = models.DateTimeField(null=True, blank=True)
     referral_code = models.CharField(max_length=12, unique=True, default=_generate_referral_code)

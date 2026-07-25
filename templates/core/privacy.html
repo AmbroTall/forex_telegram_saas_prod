@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Privacy Policy — FX Pulse{% endblock %}
+{% block meta_description %}FX Pulse Privacy Policy — what data we collect, why, and your rights under the Kenya Data Protection Act.{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="text-center mb-4">
+          <div class="fx-section-label">Legal</div>
+          <h1 class="fx-section-title" style="font-size:36px">Privacy Policy</h1>
+          <p class="text-muted-fx" style="font-size:13px">Last updated: {{ last_updated }}</p>
+        </div>
+        <div class="fx-card fx-legal">
+
+          <div class="alert alert-danger fx-alert mb-4" style="font-size:13px">
+            <strong>Draft notice:</strong> this page is a first-pass draft describing the data FX Pulse
+            actually collects and processes today. It has not been reviewed by a lawyer or a data-protection
+            specialist. Have it reviewed before relying on it, particularly if you take subscribers outside
+            Kenya (e.g. GDPR/UK GDPR may apply) or add new data collection later.
+          </div>
+
+          <h2>1. Data controller</h2>
+          <p>FX Pulse, Mansoor Complex, Ground Floor, Nairobi, Kenya, is the data controller for the personal
+          data described below. Contact us at
+          <a href="mailto:{{ support_email }}">{{ support_email }}</a> for any privacy request.</p>
+
+          <h2>2. What we collect</h2>
+          <ul>
+            <li><strong>Account data:</strong> username, email address, hashed password.</li>
+            <li><strong>Profile data:</strong> phone number, Telegram username, M-Pesa number — provided by
+            you, used to deliver signals/notifications and process manual payments.</li>
+            <li><strong>Subscription & billing data:</strong> plan, subscription status/expiry, payment
+            amount, currency, reference, and gateway (Paystack or M-Pesa). We do not store your card number,
+            CVV, or M-Pesa PIN — those are handled directly by Paystack/M-Pesa.</li>
+            <li><strong>Usage data:</strong> which signals you view, referral activity, and standard web
+            request logs (IP address, user agent, timestamps) for security and abuse prevention.</li>
+            <li><strong>Communications:</strong> contact-form submissions and any correspondence you send us.</li>
+          </ul>
+
+          <h2>3. How we use it</h2>
+          <ul>
+            <li>To create and operate your account, and to gate free vs. VIP signal content.</li>
+            <li>To send transactional email and Telegram messages: email verification, password reset,
+            payment receipts, VIP expiry/renewal reminders, and referral reward notices.</li>
+            <li>To send marketing email (VIP upgrade nudges) only to users who have not opted out — see
+            "Marketing communications" below.</li>
+            <li>To process payments via Paystack and, for legacy top-ups, M-Pesa.</li>
+            <li>To detect fraud/abuse (e.g. referral abuse, chargebacks) and to enforce these
+            <a href="{% url 'terms' %}">Terms &amp; Conditions</a>.</li>
+          </ul>
+
+          <h2>4. Marketing communications and unsubscribe</h2>
+          <p>Promotional email (upgrade pitches) is sent only from our marketing sender address and always
+          includes a one-click unsubscribe link. Unsubscribing stops marketing email only — you will still
+          receive transactional email (e.g. payment receipts, password resets) tied to your account, since
+          those aren't marketing and are needed to operate the service.</p>
+
+          <h2>5. Who we share data with</h2>
+          <ul>
+            <li><strong>Paystack</strong> — payment processing for VIP subscriptions.</li>
+            <li><strong>Telegram</strong> — to deliver signal messages and notifications if you interact
+            with our bot/channels; governed by Telegram's own privacy policy.</li>
+            <li><strong>Email delivery provider (Resend)</strong> — to send transactional and marketing
+            email on our behalf.</li>
+          </ul>
+          <p>We do not sell your personal data. We do not share it with third parties for their own
+          marketing purposes.</p>
+
+          <h2>6. Data retention</h2>
+          <p>We retain account and subscription data for as long as your account is active, and for a
+          reasonable period afterward to satisfy accounting, tax, and fraud-prevention obligations. You can
+          request deletion of your account and associated personal data as described below, subject to
+          records we're legally required to keep (e.g. payment records).</p>
+
+          <h2>7. Your rights</h2>
+          <p>Under the Kenya Data Protection Act, 2019 (and equivalent rights if you're in a jurisdiction
+          with its own data-protection law), you can request to:</p>
+          <ul>
+            <li>Access the personal data we hold about you.</li>
+            <li>Correct inaccurate data (also available directly on your <a href="{% url 'profile' %}">profile page</a>).</li>
+            <li>Request deletion of your account and personal data.</li>
+            <li>Object to or opt out of marketing communications (see section 4).</li>
+          </ul>
+          <p>To exercise any of these, email <a href="mailto:{{ support_email }}">{{ support_email }}</a>.
+          We'll respond within a reasonable time and may need to verify your identity first.</p>
+
+          <h2>8. Security</h2>
+          <p>Passwords are stored hashed, not in plain text. Access to production data is limited to those
+          operating the service. No online service can guarantee absolute security, but we take reasonable
+          technical and organizational measures to protect your data.</p>
+
+          <h2>9. Cookies</h2>
+          <p>We use essential cookies required for login sessions and CSRF protection. We do not currently
+          use third-party advertising or tracking cookies.</p>
+
+          <h2>10. Changes to this policy</h2>
+          <p>We may update this Privacy Policy from time to time; material changes will be reflected by an
+          updated "Last updated" date above.</p>
+
+          <h2>11. Contact</h2>
+          <p>Questions about this policy or your data: <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

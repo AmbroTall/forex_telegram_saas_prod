@@ -205,12 +205,9 @@ UPDATES_EMAIL = os.environ.get('UPDATES_EMAIL', 'updates@fxpulse.local')
 # Falls back to the console backend (prints emails to the server log) until EMAIL_HOST
 # is configured, so registration/password-reset flows work in dev without real SMTP.
 #
-# EMAIL_SKIP_TLS_VERIFY: mail.probulkmailer.com currently presents a
-# self-signed certificate — set True only as the temporary, explicitly-chosen
-# compromise to get real delivery working before the provider issues a valid
-# one (see core.email_backend.InsecureTLSEmailBackend for the full tradeoff).
-# Flip back to False (or unset) the moment a real certificate exists — no
-# other code change needed.
+# EMAIL_SKIP_TLS_VERIFY: only needed for relays presenting a self-signed cert
+# (see core.email_backend.InsecureTLSEmailBackend for the tradeoff). Resend
+# has a valid cert, so this stays False in normal operation.
 EMAIL_SKIP_TLS_VERIFY = os.environ.get('EMAIL_SKIP_TLS_VERIFY', 'False') == 'True'
 if not EMAIL_HOST:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

@@ -42,6 +42,14 @@
               {{ form.password2 }}
               {% if form.password2.errors %}<div class="alert alert-danger fx-alert" style="font-size:13px">{{ form.password2.errors|join:" " }}</div>{% endif %}
             </div>
+            <div class="mb-4 form-check">
+              {{ form.agree_to_terms }}
+              <label class="form-check-label" for="{{ form.agree_to_terms.id_for_label }}" style="font-size:13px">
+                I agree to the <a href="{% url 'terms' %}" target="_blank" class="text-blue">Terms &amp; Conditions</a>
+                and <a href="{% url 'privacy' %}" target="_blank" class="text-blue">Privacy Policy</a>
+              </label>
+              {% if form.agree_to_terms.errors %}<div class="alert alert-danger fx-alert mt-2" style="font-size:13px">{{ form.agree_to_terms.errors|join:" " }}</div>{% endif %}
+            </div>
             <button type="submit" class="fx-btn-primary w-100 text-center" style="border:none;cursor:pointer;padding:12px">Create Account</button>
           </form>
           <div class="text-center mt-4">
