@@ -207,6 +207,45 @@ def send_contact_autoreply(name, email, message):
     )
 
 
+def send_contact_reply(contact_message, body):
+    """Manual reply typed into the admin messages UI
+    (core.contact_messages.message_detail) to a Contact-Us submission
+    (core.models.ContactMessage). Skips _send()'s template loading and
+    require_registered guard — the submitter isn't necessarily a registered
+    user — and lets send() raise (fail_silently=False) so the admin view can
+    show "couldn't send" instead of silently losing the reply."""
+    subject = 'Re: your message to FX Pulse'
+    msg = EmailMultiAlternatives(
+        subject, body, settings.SUPPORT_EMAIL, [contact_message.email],
+        connection=_connection_for(settings.SUPPORT_EMAIL),
+    )
+    msg.send(fail_silently=False)
+
+
+def send_inbox_reply(inbound_email, body):
+    """Manual reply typed into the admin inbox (core.inbox.inbox_detail) to a
+    message received via Resend's inbound webhook. Unlike every other sender
+    here this isn't a templated notification to a registered user — the
+    original sender may not have an account at all — so it skips _send()'s
+    template loading and require_registered guard, and (unlike every
+    fail_silently=True automated send above) lets send() raise so the admin
+    view can show "couldn't send" instead of silently losing the reply."""
+    from_email = inbound_email.to_email or settings.SUPPORT_EMAIL
+    headers = {}
+    if inbound_email.in_reply_to:
+        headers['In-Reply-To'] = inbound_email.in_reply_to
+        headers['References'] = inbound_email.in_reply_to
+    subject = inbound_email.subject or '(no subject)'
+    if not subject.lower().startswith('re:'):
+        subject = f'Re: {subject}'
+    msg = EmailMultiAlternatives(
+        subject, body, from_email, [inbound_email.from_email],
+        headers=headers or None,
+        connection=_connection_for(from_email),
+    )
+    msg.send(fail_silently=False)
+
+
 def send_promo_email(user):
     """VIP upgrade pitch for a free-tier user — the only email that ever
     carries marketing content, so the only one sent from UPDATES_EMAIL and

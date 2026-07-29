@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ contact_message.name }} - Messages - FX Pulse{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:800px">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+      <h1 class="fx-section-title" style="font-size:24px">Message from {{ contact_message.name }}</h1>
+      <a href="{% url 'contact_message_list' %}" class="fx-btn-outline" style="padding:8px 16px;font-size:13px">&larr; Messages</a>
+    </div>
+
+    <div class="fx-card mb-3">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <span class="text-white fw-600" style="font-size:14px">{{ contact_message.name }} &lt;{{ contact_message.email }}&gt;</span>
+        <span class="text-muted-fx flex-shrink-0" style="font-size:12px">{{ contact_message.created_at|date:"M d, Y H:i" }}</span>
+      </div>
+      <div class="text-secondary-fx" style="font-size:14px;white-space:pre-wrap">{{ contact_message.message }}</div>
+    </div>
+
+    {% for r in replies %}
+    <div class="fx-card mb-3" style="border-left:3px solid var(--accent-green)">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <span class="text-white fw-600" style="font-size:13px">You{% if r.sent_by %} ({{ r.sent_by.username }}){% endif %}</span>
+        <span class="text-muted-fx flex-shrink-0" style="font-size:12px">{{ r.sent_at|date:"M d, Y H:i" }}</span>
+      </div>
+      <div class="text-secondary-fx" style="font-size:14px;white-space:pre-wrap">{{ r.body }}</div>
+    </div>
+    {% endfor %}
+
+    <form method="post" class="fx-card">
+      {% csrf_token %}
+      <label class="text-muted-fx mb-2 d-block" style="font-size:13px">Reply to {{ contact_message.email }}</label>
+      <textarea name="body" rows="6" class="form-control mb-3" required placeholder="Type your reply..."></textarea>
+      <button type="submit" class="fx-btn-primary" style="padding:10px 20px">Send Reply</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

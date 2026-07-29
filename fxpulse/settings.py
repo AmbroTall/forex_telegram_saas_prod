@@ -221,6 +221,9 @@ UPDATES_EMAIL = os.environ.get('UPDATES_EMAIL', 'updates@fxpulse.local')
 # (see core.email_backend.InsecureTLSEmailBackend for the tradeoff). Resend
 # has a valid cert, so this stays False in normal operation.
 EMAIL_SKIP_TLS_VERIFY = os.environ.get('EMAIL_SKIP_TLS_VERIFY', 'False') == 'True'
+# Signing secret for Resend's inbound-email webhook (Resend dashboard ->
+# Webhooks -> the "whsec_..." value) — verified in core.inbound_webhook.
+RESEND_WEBHOOK_SECRET = os.environ.get('RESEND_WEBHOOK_SECRET', '')
 if not EMAIL_HOST:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 elif EMAIL_SKIP_TLS_VERIFY:

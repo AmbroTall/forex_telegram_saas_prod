@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Messages - FX Pulse{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:800px">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+      <h1 class="fx-section-title" style="font-size:28px">
+        Contact Messages
+        {% if unread_count %}<span class="pips-badge pips-neg" style="font-size:12px">{{ unread_count }} unread</span>{% endif %}
+      </h1>
+      <a href="{% url 'admin_overview' %}" class="fx-btn-outline" style="padding:8px 16px;font-size:13px">&larr; Admin Overview</a>
+    </div>
+
+    <div class="fx-card p-0" style="overflow:hidden">
+      {% for m in contact_messages %}
+      <a href="{% url 'contact_message_detail' m.pk %}" class="d-block p-3 text-decoration-none" style="{% if not forloop.last %}border-bottom:1px solid var(--border);{% endif %}">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <span class="text-white fw-600" style="font-size:14px">
+            {{ m.name }}
+            {% if not m.is_read %}<span class="pips-badge pips-neg" style="font-size:10px">NEW</span>{% endif %}
+          </span>
+          <span class="text-muted-fx flex-shrink-0" style="font-size:11px">{{ m.created_at|date:"M d, H:i" }}</span>
+        </div>
+        <div class="text-muted-fx" style="font-size:12px">{{ m.email }}</div>
+        <div class="text-secondary-fx mt-1" style="font-size:13px">{{ m.message|truncatechars:120 }}</div>
+      </a>
+      {% empty %}
+      <div class="p-4 text-center text-muted-fx" style="font-size:13px">No messages received yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
